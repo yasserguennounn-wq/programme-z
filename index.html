@@ -822,13 +822,6 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"
   mb.onclick=function(){if(!S.length){toast("لا توجد تمارين بعد");return}if(ix<0||ix>=S.length){if(ix>=S.length){dn=0;nxt=0}begin(nxt)}else if(run){left=(end-Date.now())/1000;run=false;paint()}else{end=Date.now()+left*1000;run=true;wk();paint()}};
   rs.onclick=function(){stopAll();ix=-1;nxt=0;dn=0;sdA=[];paint()};
   
-  /* مناطق النبض */
-  var hz=el("div","zg"),hh=el("h3","","❤️ مناطق النبض"),ag=el("input","tin"),ou=el("div","pm"),bd=(curM()||{}).bd,a0=bd?Math.floor((Date.now()-new Date(bd))/31557600000):"";
-  hz.style.marginTop="18px";ag.type="number";ag.inputMode="numeric";ag.placeholder="عمرك بالسنوات";ag.value=a0>=10&&a0<=90?a0:"";ag.style.cssText="width:100%;margin-top:6px";ag.setAttribute("aria-label","عمرك");ou.style.cssText="line-height:1.9;margin-top:8px";
-  function hzp(){var a=+ag.value;if(!(a>=10&&a<=90)){ou.textContent="أدخل عمرك لتظهر مناطق نبضك.";return}var mx=220-a;ou.innerHTML="أقصى نبض تقديري: <b>"+mx+"</b><br>"+[["خفيف",50,60],["حرق الدهون",60,70],["كارديو",70,80],["شدة عالية",80,90]].map(function(z){return z[0]+": <b>"+Math.round(mx*z[1]/100)+" – "+Math.round(mx*z[2]/100)+"</b>"}).join("<br>")+"<br><small>تقدير تقريبي، استشر طبيباً عند الحاجة.</small>"}
-  ag.oninput=hzp;hzp();hz.appendChild(hh);hz.appendChild(ag);hz.appendChild(ou);w.appendChild(hz);
-  var tp=el("div","zg"),th2=el("h3","","💡 نصائح الكارديو");tp.style.marginTop="12px";
-  ["سخّن 5 دقائق قبل البدء، واسترخِ 3 دقائق بعده.","اشرب الماء قبل التمرين وبعده وفي الراحات.","ارفع الشدة تدريجياً، وإن شعرت بدوار أو ألم في الصدر فتوقف فوراً.","حافظ على تنفس منتظم ولا تحبس نفسك."].forEach(function(x){var p=el("div","pm","• "+x);p.style.margin="6px 0 0";tp.appendChild(p)});tp.insertBefore(th2,tp.firstChild);w.appendChild(tp);
   o.appendChild(hd);o.appendChild(w);o.appendChild(ft);document.body.appendChild(o);o._stop=stopAll;paint()}
 function cardioEdit(q,L){if($("cre"))return;var d=cdDef(q),pre="cell-"+q.k+"-",sh=cdShell("cre","⚙️ "+(q.t||"كارديو"),closeCe),w=sh.w;
   function sv(){store.s("cells",L)}
