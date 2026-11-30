@@ -336,6 +336,7 @@ body.kb .dbl{display:none}
 .cts i{flex:none;position:relative;width:52px;height:30px;border-radius:99px;background:#263A55;transition:.2s}
 .cts i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .cts.on i{background:linear-gradient(90deg,#008CFF,#00CFFF)}.cts.on i:after{inset-inline-start:25px}
+.pgc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.pgc button{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--ln);background:var(--sf);color:var(--ink);font:800 .95rem var(--b);cursor:pointer;transition:.18s}.pgc button.on{border-color:#00CFFF;background:linear-gradient(180deg,#0b3f7a,var(--sf));color:#fff;box-shadow:0 0 14px rgba(0,140,255,.45)}
 @media (min-width:760px){.spl{display:none}.spw{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.spw.t0 .spb,.spw.t1 .spa{display:block}}
 </style>
 </head>
@@ -708,7 +709,10 @@ function splitW(la,lb){var w=el("div","spw t0"),pa=el("div","spa"),pb=el("div","
 function npane(nt,tp){var w=el("div","npw");[["📝","ملاحظات",nt],["💡","نصائح",tp]].forEach(function(s){var c=el("section","npc"),l=String(s[2]||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);c.appendChild(el("h3","",s[0]+" "+s[1]));
   if(!l.length)c.appendChild(el("div","npe","لم تُضف "+s[1]+" لهذا البرنامج بعد."));
   l.forEach(function(x,i){var r=el("div","npi");r.appendChild(el("i","",String(i+1)));r.appendChild(el("span","",x));c.appendChild(r)});w.appendChild(c)});return w}
-function cdDef(q){var d=q.cd=q.cd||{};if(d.w===undefined)d.w=10;if(d.rs===undefined)d.rs=15;if(d.rr===undefined)d.rr=30;if(d.m===undefined)d.m=0;if(d.cr===undefined)d.cr=3;if(!Array.isArray(d.ex))d.ex=[];if(!Array.isArray(d.tb))d.tb=[];if(d.R===undefined)d.R=3;if(d.Z===undefined)d.Z=1;if(typeof d.nt!="string")d.nt="";if(typeof d.tp!="string")d.tp="";return d}
+function cdR(d,p){return p&&p.R!==undefined?p.R:d.R}
+function cdZ(d,p){return p&&p.Z!==undefined?p.Z:d.Z}
+function cdSync(d){d.tb=[].concat.apply([],d.pg.map(function(p){return p.tb}))}
+function cdDef(q){var d=q.cd=q.cd||{};if(d.w===undefined)d.w=10;if(d.rs===undefined)d.rs=15;if(d.rr===undefined)d.rr=30;if(d.m===undefined)d.m=0;if(d.cr===undefined)d.cr=3;if(!Array.isArray(d.ex))d.ex=[];if(!Array.isArray(d.tb))d.tb=[];if(d.R===undefined)d.R=3;if(d.Z===undefined)d.Z=1;if(typeof d.nt!="string")d.nt="";if(typeof d.tp!="string")d.tp="";if(!Array.isArray(d.pg)||!d.pg.length)d.pg=[{id:"p1",n:"برنامج 1",tb:d.tb.slice(),nt:d.nt,tp:d.tp}];d.pg.forEach(function(p){if(!Array.isArray(p.tb))p.tb=[];if(typeof p.nt!="string")p.nt="";if(typeof p.tp!="string")p.tp="";if(!p.n)p.n="برنامج"});cdSync(d);return d}
 function cdSeq(d){var S=[],ex=d.ex.filter(function(e){return e.n&&e.s>0});if(d.w>0)S.push({t:"warm",d:d.w});
   if(d.m==1){var R=Math.max(1,d.cr|0);for(var r=1;r<=R;r++)ex.forEach(function(e,i){S.push({t:"work",e:e,k:r,K:R,d:e.s});var last=r==R&&i==ex.length-1,rs=i==ex.length-1?d.rr:d.rs;if(!last&&rs>0)S.push({t:"rest",d:rs})})}
   else ex.forEach(function(e,i){var K=Math.max(1,e.r|0);for(var k=1;k<=K;k++){S.push({t:"work",e:e,k:k,K:K,d:e.s});if(!(i==ex.length-1&&k==K)&&d.rs>0)S.push({t:"rest",d:d.rs})}});
@@ -733,7 +737,7 @@ function czZoom(wr,im){var k=1,tx=0,ty=0,P={},g=null,lt=0,lx=0,ly=0,mv=false;
   wr.addEventListener("pointerup",function(e){end(e,false)});wr.addEventListener("pointercancel",function(e){end(e,true)})}
 function cdUrl(key,m){return DS()+"public/designs/"+key+"?v="+encodeURIComponent((m&&m.v)||"")}
 function cardioCell(q,i,L){var d=cdDef(q),n=d.tb.length,sub="";
-  if(EDIT){var c=el("div","qc ed"),a=el("textarea","qi"),x=el("button","qx2","✕"),sm=el("div","vn",n?"🖼 جداول مصممة: "+n:"⚠️ لا جدول بعد (الخانة مخفية للمتدربين)"),eb=el("button","qadd","🖼 تحرير الجداول");
+  if(EDIT){var c=el("div","qc ed"),a=el("textarea","qi"),x=el("button","qx2","✕"),sm=el("div","vn",n?"🖼 البرامج: "+d.pg.length+" · جداول: "+n:"⚠️ لا جدول بعد (الخانة مخفية للمتدربين)"),eb=el("button","qadd","🖼 تحرير الجداول");
     c.style.cssText="flex-direction:column;align-items:stretch;gap:8px";a.rows=1;a.maxLength=60;a.value=q.t||"";a.placeholder="عنوان الكارديو";a.setAttribute("aria-label","كارديو "+(i+1));a.oninput=function(){q.t=a.value;store.s("cells",L);fit(a)};
     eb.onclick=function(ev){ev.stopPropagation();cardioEdit(q,L)};
     var rw=el("div");rw.style.cssText="display:flex;gap:12px;align-items:center;flex-wrap:wrap";
@@ -784,7 +788,7 @@ function czStyle(){if(document.getElementById("czs"))return;var s=document.creat
 +".czf button:disabled{opacity:.4}";document.head.appendChild(s)}
 function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"rest",d:60}],dm=store.g("dm",{}),pre="cell-"+q.k+"-",o=el("div","czo"),w=el("div","czb");czStyle();o.id="crd";
   var nxt=0,dn=0,ix=-1,end=0,left=0,run=false,tick=null,mute=false,lastC=null,ow=null,orr=null,sdA=[],man={w:null,r:null},mTick=null;
-  var bW=30,bR=60,lgd=false,cont=!!store.g("cdcont",{})[q.k];function bS(){var N=cont?Math.max(1,d.R|0)*Math.max(1,d.Z|0):1;S=[];for(var c=0;c<N;c++){S.push({t:"work",d:bW});if(!cont||c<N-1)S.push({t:"rest",d:bR})}}bS();
+  var vis=d.pg.filter(function(p){return ADMIN||p.tb.length}),cur=0,PR=vis[0]||d.pg[0],bW=0,bR=0,lgd=false,cont=!!store.g("cdcont",{})[q.k];function bS(){var N=cont?Math.max(1,cdR(d,PR)|0)*Math.max(1,cdZ(d,PR)|0):1;S=[];for(var c=0;c<N;c++){S.push({t:"work",d:bW});if(!cont||c<N-1)S.push({t:"rest",d:bR})}}bS();
   var IC={back:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
     play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
     prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-6 6 6 6M20 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg>',
@@ -811,12 +815,14 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"
   sn.onclick=function(){mute=!mute;sn.textContent=mute?"🔇":"🔊"};hd.appendChild(bk);hd.appendChild(lgo);hd.appendChild(sn);
   var tb=el("div","czt"),ti=el("span","czti","🏃"),tx=el("div","cztx"),tt=el("b","",(q.t&&q.t!="كارديو")?q.t:"برنامج الكارديو"),ts=el("small"),cc=el("div","czcn","1");
   tx.appendChild(tt);tx.appendChild(ts);tb.appendChild(ti);tb.appendChild(tx);tb.appendChild(cc);w.appendChild(tb);
-  var spx=splitW("🏃 برنامج كارديو","📝 نصائح و ملاحظات"),pA=spx.a;w.appendChild(spx.bar);w.appendChild(spx.w);spx.b.appendChild(npane(d.nt,d.tp));
+  var spx=splitW("🏃 برنامج كارديو","📝 نصائح و ملاحظات"),pA=spx.a;w.appendChild(spx.bar);w.appendChild(spx.w);spx.b.appendChild(npane(PR.nt,PR.tp));
+  var pgr=el("div","pgc");vis.forEach(function(p,i){var b=el("button",i==0?"on":"",p.n);b.type="button";b.onclick=function(){selP(i)};pgr.appendChild(b)});if(vis.length>1)w.insertBefore(pgr,spx.bar);
+  function selP(i){if(ix>=0&&ix<S.length){toast("غيّر البرنامج قبل بدء الجلسة أو بعد «إعادة»");return}cur=i;PR=vis[i];Array.prototype.forEach.call(pgr.children,function(b,j){b.classList.toggle("on",j==i)});fillT();spx.b.innerHTML="";spx.b.appendChild(npane(PR.nt,PR.tp));ix=-1;nxt=0;dn=0;sdA=[];lgd=false;bS();tgP();paint()}
   /* مساحة قالب التمارين (صور الجداول المرفوعة من التحرير: JPG وPNG وWebP وGIF، بنسبتها الأصلية) */
-  var tpl=el("div","czp"),tbs=d.tb.filter(function(t){return dm[pre+"t"+t]});
+  var tpl=el("div","czp");function fillT(){tpl.innerHTML="";var tbs=PR.tb.filter(function(t){return dm[pre+"t"+t]});
   if(tbs.length)tbs.forEach(function(t){var k=pre+"t"+t,m=dm[k],im=el("img","czim");im.src=cdUrl(k,m);im.alt="قالب التمارين";im.draggable=false;var wz=el("div","czw");wz.appendChild(im);czZoom(wz,im);tpl.appendChild(wz)});
   else{var ph=el("div","czph");ph.innerHTML=IC.img+(ADMIN?"<b>ضع هنا قالب التمارين</b><em>Canva</em><small>من ⚙️ تحرير الخانة ← جداول مصممة</small>":"<b>لا يوجد قالب تمارين بعد</b>");tpl.appendChild(ph)}
-  pA.appendChild(tpl);
+  }fillT();pA.appendChild(tpl);
   /* المؤقتان */
   var K={},gr=el("div","czg");
   function mk(k,title){var c=el("div","czc"),h=el("div","czch"),hb=el("button","czcs"),ht=el("b","",title),rw=el("div","czcr"),mn=el("button","czpm","−"),pl=el("button","czpm","+"),nu=el("div","czn","0:00"),bar=el("div","czbar"),fl=el("i"),ps=el("div","czps"),pb=[];
@@ -825,20 +831,20 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"
     [30,45,60,90].forEach(function(n){var b=el("button","",""+n);b.setAttribute("aria-label",n+" ثانية");b.onclick=function(){setV(k,n)};pb.push([n,b]);ps.appendChild(b)});
     if(k=="r")c.classList.add("rst");h.appendChild(hb);h.appendChild(ht);rw.appendChild(mn);rw.appendChild(nu);rw.appendChild(pl);bar.appendChild(fl);c.appendChild(h);c.appendChild(rw);c.appendChild(bar);c.appendChild(ps);gr.appendChild(c);K[k]={c:c,nu:nu,fl:fl,hb:hb,pb:pb,ht:ht,t0:title}}
   mk("r","وقت الراحة");mk("w","وقت التمرين");pA.appendChild(gr);
-  function setV(k,v){v=Math.max(5,Math.min(600,v));if(k=="w")ow=v;else orr=v;paint()}
+  function setV(k,v){v=Math.max(0,Math.min(600,v));if(k=="w")ow=v;else orr=v;paint()}
   function mStop(k){man[k]=null;if(!man.w&&!man.r&&mTick){clearInterval(mTick);mTick=null}}
-  function mStart(k){if(man[k]){mStop(k);paint();return}if(ix>=0&&ix<S.length){toast("المؤقت الرئيسي قيد التشغيل");return}var s=curV(k);man[k]={end:Date.now()+s*1000,tot:s};bp(520,.15);if(!mTick)mTick=setInterval(mLoop,250);paint()}
+  function mStart(k){if(man[k]){mStop(k);paint();return}if(ix>=0&&ix<S.length){toast("المؤقت الرئيسي قيد التشغيل");return}var s=curV(k);if(s<=0){toast("حدد الوقت أولاً");return}man[k]={end:Date.now()+s*1000,tot:s};bp(520,.15);if(!mTick)mTick=setInterval(mLoop,250);paint()}
   function mLoop(){["w","r"].forEach(function(k){var m=man[k];if(!m)return;var r=(m.end-Date.now())/1000,c=Math.ceil(r);if(c!=m.c){m.c=c;if(c<=7&&c>0)wb(c)}if(r<=0){mStop(k);bp(880,.5);vb([200,100,200])}});paint()}
   var chip=el("div","pm","🔥 حصص كارديو آخر 7 أيام: "+wkCount());chip.style.cssText="text-align:center;font-weight:700;margin-top:12px";pA.appendChild(chip);
   var tgb=el("button","cts"),tgt=el("span"),tgs=el("small"),tgi=el("i");tgb.type="button";tgb.setAttribute("role","switch");tgt.appendChild(el("b","","⏱ تشغيل مستمر حتى نهاية الجلسة"));tgt.appendChild(tgs);tgb.appendChild(tgt);tgb.appendChild(tgi);pA.appendChild(tgb);
-  function tgP(){tgb.classList.toggle("on",cont);tgb.setAttribute("aria-checked",cont?"true":"false");tgs.textContent=cont?"مفعّل: يستمر المؤقت تلقائياً ("+Math.max(1,d.R|0)+" جولات × "+Math.max(1,d.Z|0)+" عدات) ثم تنتهي الجلسة.":"معطّل: تنتهي كل جولة وتنتظر ضغط «ابدأ التمرين»."}
+  function tgP(){tgb.classList.toggle("on",cont);tgb.setAttribute("aria-checked",cont?"true":"false");tgs.textContent=cont?"مفعّل: يستمر المؤقت تلقائياً ("+Math.max(1,cdR(d,PR)|0)+" جولات × "+Math.max(1,cdZ(d,PR)|0)+" عدات) ثم تنتهي الجلسة.":"معطّل: تنتهي كل جولة وتنتظر ضغط «ابدأ التمرين»."}
   tgb.onclick=function(){if(ix>=0&&ix<S.length){toast("غيّر هذا الخيار قبل بدء الجلسة أو بعد «إعادة»");return}cont=!cont;var m=store.g("cdcont",{});m[q.k]=cont?1:0;store.s("cdcont",m);ix=-1;nxt=0;dn=0;sdA=[];lgd=false;bS();tgP();paint()};tgP();
   /* أزرار التحكم */
   var ft=el("div","czf"),rs=el("button"),mb=el("button","czgo");ft.style.gridTemplateColumns="1fr 2fr";
   rs.innerHTML=IC.rep+"<span>إعادة</span>";
   [rs,mb].forEach(function(b){ft.appendChild(b)});
   var ec={};
-  function rc(){var R=Math.max(1,d.R|0),Z=Math.max(1,d.Z|0),c=cont?(ix<0?0:Math.min(ix>>1,R*Z-1)):dn;return{r:cont?c%R+1:c+1,R:R,z:Math.floor(c/R)+1,Z:Z}}
+  function rc(){var R=Math.max(1,cdR(d,PR)|0),Z=Math.max(1,cdZ(d,PR)|0),c=cont?(ix<0?0:Math.min(ix>>1,R*Z-1)):dn;return{r:cont?c%R+1:c+1,R:R,z:Math.floor(c/R)+1,Z:Z}}
   function jl(){var x=rc();return cont?"الجولة "+x.r+"/"+x.R+(x.Z>1?" · العدة "+x.z+"/"+x.Z:""):"الجولة "+x.r}
   function paint(){var s=S[ix],act=ix>=0&&ix<S.length,fin=S.length>0&&ix>=S.length,r=act?(run?(end-Date.now())/1000:left):0,sub;
     if(!act)sub=(fin&&cont)?"✅ انتهت الجلسة · أحسنت":"جاهز للبدء · "+jl();
@@ -862,27 +868,31 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"
   function nextW(){for(var j=ix+1;j<S.length;j++)if(S[j].t=="work")return j;return -1}
   function prevW(f){for(var j=f-1;j>=0;j--)if(S[j].t=="work")return j;return -1}
   function begin(i){mStop("w");mStop("r");if(i==0&&cont)lgd=false;wk();go(i)}
-  mb.onclick=function(){if(!S.length){toast("لا توجد تمارين بعد");return}if(ix<0||ix>=S.length){if(ix>=S.length){dn=0;nxt=0}begin(nxt)}else if(run){left=(end-Date.now())/1000;run=false;paint()}else{end=Date.now()+left*1000;run=true;wk();paint()}};
+  mb.onclick=function(){if(!S.length){toast("لا توجد تمارين بعد");return}if(ix<0||ix>=S.length){if(curV("w")<=0){toast("حدد وقت التمرين أولاً");return}if(ix>=S.length){dn=0;nxt=0}begin(nxt)}else if(run){left=(end-Date.now())/1000;run=false;paint()}else{end=Date.now()+left*1000;run=true;wk();paint()}};
   rs.onclick=function(){stopAll();lgd=false;ix=-1;nxt=0;dn=0;sdA=[];paint()};
   
   o.appendChild(hd);o.appendChild(w);o.appendChild(ft);document.body.appendChild(o);o._stop=stopAll;paint()}
-function cardioEdit(q,L){if($("cre"))return;var d=cdDef(q),pre="cell-"+q.k+"-",sh=cdShell("cre","⚙️ "+(q.t||"كارديو"),closeCe),w=sh.w;
-  function sv(){store.s("cells",L)}
+function cardioEdit(q,L){if($("cre"))return;var d=cdDef(q),ci=0,pre="cell-"+q.k+"-",sh=cdShell("cre","⚙️ "+(q.t||"كارديو"),closeCe),w=sh.w;
+  function sv(){cdSync(d);store.s("cells",L)}
   function nf(lab,get,set,mn,mx){var r=el("div","tfd"),l=el("label","",lab),i=el("input","tin");i.type="number";i.inputMode="numeric";i.value=get();i.dir="ltr";i.style.width="100%";i.oninput=function(){var v=parseInt(i.value);if(isNaN(v))return;set(Math.max(mn,Math.min(mx,v)));sv()};i.onchange=function(){i.value=get()};r.appendChild(l);r.appendChild(i);return r}
   function nid(){return Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)}
-  function render(){w.innerHTML="";var dm=store.g("dm",{});
+  function render(){w.innerHTML="";var dm=store.g("dm",{}),PR=d.pg[ci];
     var hint=el("div","pm","كل تعديل يُحفظ فوراً على هذا الجهاز، ولا يظهر للمتدربين إلا بعد ضغط «تم ✓» في الصفحة الرئيسية. الصور حتى 20 ميغابايت.");hint.style.fontSize=".9rem";w.appendChild(hint);
-    var ns=el("h3","","📝 ملاحظات ونصائح هذا الكارديو");ns.style.margin="14px 0 0";w.appendChild(ns);
-    [["nt","ملاحظات (كل سطر ملاحظة)"],["tp","نصائح (كل سطر نصيحة)"]].forEach(function(f){var a=el("textarea","tin");a.rows=4;a.maxLength=1500;a.value=d[f[0]]||"";a.placeholder=f[1];a.setAttribute("aria-label",f[1]);a.style.cssText="width:100%;margin-top:8px;resize:vertical;line-height:1.7";a.oninput=function(){d[f[0]]=a.value;sv()};w.appendChild(a)});
-    w.appendChild(nf("🔁 عدد الجولات",function(){return d.R},function(v){d.R=v},1,50));w.appendChild(nf("🔂 عدد العدات",function(){return d.Z},function(v){d.Z=v},1,20));
+    var pc=el("div","pgc");d.pg.forEach(function(p,j){var b=el("button",j==ci?"on":"",p.n);b.type="button";b.onclick=function(){ci=j;render()};pc.appendChild(b)});
+    var ab=el("button","","+ برنامج");ab.type="button";ab.onclick=function(){d.pg.push({id:nid(),n:"برنامج "+(d.pg.length+1),tb:[],nt:"",tp:""});ci=d.pg.length-1;sv();render()};pc.appendChild(ab);w.appendChild(pc);
+    var nm=el("input","tin");nm.value=PR.n;nm.maxLength=30;nm.placeholder="اسم البرنامج (مبتدئ، متقدم، محترف...)";nm.setAttribute("aria-label","اسم البرنامج");nm.style.cssText="width:100%;margin-top:12px";nm.oninput=function(){PR.n=nm.value.trim()||"برنامج";sv();var cb=pc.children[ci];if(cb)cb.textContent=PR.n};w.appendChild(nm);
+    if(d.pg.length>1){var dl=el("button","lk","حذف هذا البرنامج");dl.onclick=function(){if(dl.dataset.c){PR.tb.forEach(function(t){delCellImg(pre+"t"+t)});d.pg.splice(ci,1);ci=Math.max(0,ci-1);sv();render()}else{dl.dataset.c="1";dl.textContent="تأكيد حذف البرنامج وجداوله؟";setTimeout(function(){dl.dataset.c="";dl.textContent="حذف هذا البرنامج"},3000)}};w.appendChild(dl)}
+    var ns=el("h3","","📝 ملاحظات ونصائح هذا البرنامج");ns.style.margin="14px 0 0";w.appendChild(ns);
+    [["nt","ملاحظات (كل سطر ملاحظة)"],["tp","نصائح (كل سطر نصيحة)"]].forEach(function(f){var a=el("textarea","tin");a.rows=4;a.maxLength=1500;a.value=PR[f[0]]||"";a.placeholder=f[1];a.setAttribute("aria-label",f[1]);a.style.cssText="width:100%;margin-top:8px;resize:vertical;line-height:1.7";a.oninput=function(){PR[f[0]]=a.value;sv()};w.appendChild(a)});
+    w.appendChild(nf("🔁 عدد الجولات",function(){return cdR(d,PR)},function(v){PR.R=v},1,50));w.appendChild(nf("🔂 عدد العدات",function(){return cdZ(d,PR)},function(v){PR.Z=v},1,20));
     
-    var th=el("h3","","جداول مصممة ("+d.tb.length+")");th.style.margin="14px 0 0";w.appendChild(th);
+    var th=el("h3","","جداول هذا البرنامج ("+PR.tb.length+")");th.style.margin="14px 0 0";w.appendChild(th);
     var tn=el("div","pm","ارفع قالب التمارين الذي صممته في Canva (JPG أو PNG أو WebP أو GIF)، فيظهر للمتدرب بنسبته الأصلية في أعلى واجهة الكارديو، ويمكنه تكبيره بالضغط عليه. للاستبدال احذف الجدول وارفع غيره.");tn.style.fontSize=".9rem";w.appendChild(tn);
-    d.tb.forEach(function(t,j){var k=pre+"t"+t,m=dm[k],c=el("div","zg");c.style.marginTop="10px";
+    PR.tb.forEach(function(t,j){var k=pre+"t"+t,m=dm[k],c=el("div","zg");c.style.marginTop="10px";
       if(m){var im=el("img");im.src=cdUrl(k,m);im.style.cssText="width:100%;border-radius:12px;display:block";c.appendChild(im)}else c.appendChild(el("div","vn","الملف غير موجود"));
-      var x=el("button","lk","حذف الجدول");x.onclick=function(){if(x.dataset.c){delCellImg(k);d.tb.splice(j,1);sv();render()}else{x.dataset.c="1";x.textContent="تأكيد الحذف؟";setTimeout(function(){x.dataset.c="";x.textContent="حذف الجدول"},3000)}};c.appendChild(x);w.appendChild(c)});
+      var x=el("button","lk","حذف الجدول");x.onclick=function(){if(x.dataset.c){delCellImg(k);PR.tb.splice(j,1);sv();render()}else{x.dataset.c="1";x.textContent="تأكيد الحذف؟";setTimeout(function(){x.dataset.c="";x.textContent="حذف الجدول"},3000)}};c.appendChild(x);w.appendChild(c)});
     var ts=el("div","vn"),tf=el("input"),tb=el("button","qadd","🖼 إضافة جدول مصمم");tf.type="file";tf.accept="image/*";tf.style.display="none";tb.style.cssText="width:100%;margin-top:10px";tb.onclick=function(){tf.click()};
-    tf.onchange=function(){var f=tf.files[0];tf.value="";if(!f)return;var id=nid();upCell(pre+"t"+id,f,ts,function(){d.tb.push(id);sv();render()})};
+    tf.onchange=function(){var f=tf.files[0];tf.value="";if(!f)return;var id=nid();upCell(pre+"t"+id,f,ts,function(){PR.tb.push(id);sv();render()})};
     w.appendChild(tb);w.appendChild(tf);w.appendChild(ts)}
   render()}
 var NOD={},CHS=null;
