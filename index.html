@@ -682,15 +682,15 @@ function cdSeq(d){var S=[],ex=d.ex.filter(function(e){return e.n&&e.s>0});if(d.w
 function cdMin(d){var s=cdSeq(d).reduce(function(a,x){return a+x.d},0);return s<60?s+" ثانية":Math.max(1,Math.round(s/60))+" دقيقة"}
 function cdKeys(q){var d=cdDef(q),k="cell-"+q.k+"-";return d.ex.map(function(e){return k+"e"+e.id}).concat(d.tb.map(function(t){return k+"t"+t}))}
 function cdUrl(key,m){return DS()+"public/designs/"+key+"?v="+encodeURIComponent((m&&m.v)||"")}
-function cardioCell(q,i,L){var d=cdDef(q),n=d.ex.filter(function(e){return e.n&&e.s>0}).length,sub=n?n+" تمرين · "+cdMin(d):"";
-  if(EDIT){var c=el("div","qc ed"),a=el("textarea","qi"),x=el("button","qx2","✕"),sm=el("div","vn",n?"🏃 "+sub:"⚠️ لا تمارين بعد (الخانة مخفية للمتدربين)"),eb=el("button","qadd","⚙️ تحرير التمارين والإعدادات");
+function cardioCell(q,i,L){var d=cdDef(q),n=d.tb.length,sub="";
+  if(EDIT){var c=el("div","qc ed"),a=el("textarea","qi"),x=el("button","qx2","✕"),sm=el("div","vn",n?"🖼 جداول مصممة: "+n:"⚠️ لا جدول بعد (الخانة مخفية للمتدربين)"),eb=el("button","qadd","🖼 تحرير الجداول");
     c.style.cssText="flex-direction:column;align-items:stretch;gap:8px";a.rows=1;a.maxLength=60;a.value=q.t||"";a.placeholder="عنوان الكارديو";a.setAttribute("aria-label","كارديو "+(i+1));a.oninput=function(){q.t=a.value;store.s("cells",L);fit(a)};
     eb.onclick=function(ev){ev.stopPropagation();cardioEdit(q,L)};
     x.setAttribute("aria-label","حذف الخانة");x.onclick=function(ev){ev.stopPropagation();if(x.dataset.c){cdKeys(q).forEach(delCellImg);L.splice(i,1);store.s("cells",L);home()}else{x.dataset.c="1";x.textContent="حذف؟";x.className="qx2 on";setTimeout(function(){x.dataset.c="";x.textContent="✕";x.className="qx2"},3000)}};
     c.appendChild(a);c.appendChild(sm);c.appendChild(eb);c.appendChild(x);mvBtns(c,L,i);colBtn(c,q,L);szBtns(c,q,L);cellColor(c,q);szApply(c,q,true);return c}
   if(!n&&!ADMIN)return null;
   var b=el("button","qc"),w=el("div");w.appendChild(document.createTextNode("🏃 "+(q.t||"كارديو")));
-  var sp=el("div","",n?sub:"⚠️ لا تمارين بعد (مخفية للمتدربين)");sp.style.cssText="font-size:.8rem;margin-top:4px;white-space:normal;"+(n?"opacity:.85":"color:#f5a623");w.appendChild(sp);b.appendChild(w);
+  if(!n){var sp=el("div","","⚠️ لا جدول بعد (مخفية للمتدربين)");sp.style.cssText="font-size:.8rem;margin-top:4px;white-space:normal;color:#f5a623";w.appendChild(sp)}b.appendChild(w);
   b.onclick=function(){cardioOpen(q)};cellColor(b,q);szApply(b,q,false);return b}
 function closeCd(){var o=$("crd");if(o){if(o._stop)o._stop();o.remove()}}
 function closeCe(){var o=$("cre");if(o)o.remove();home()}
@@ -701,7 +701,7 @@ function cdShell(id,title,onclose){var o=el("div"),bar=el("div"),w=el("div"),cl=
   cl.style.cssText="min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font:700 1rem var(--b);flex:none";cl.onclick=onclose;
   w.style.cssText="flex:1;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 28px);-webkit-overflow-scrolling:touch";
   bar.appendChild(t);bar.appendChild(cl);o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);return{o:o,w:w}}
-function czStyle(){if(document.getElementById("czs"))return;var s=document.createElement("style");s.id="czs";s.textContent=".czo{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;overflow:hidden;--bg:#020B18;--sf:#06172E;--ink:#fff;--ln:#263A55;--mut:#9db4d3;color:#fff;font-family:var(--b);background:radial-gradient(120% 55% at 85% 0,#0b2f60 0,transparent 60%),linear-gradient(180deg,#06172E,#020B18)}"
+function czStyle(){if(document.getElementById("czs"))return;var s=document.createElement("style");s.id="czs";s.textContent=".czo{touch-action:pan-x pan-y;position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;overflow:hidden;--bg:#020B18;--sf:#06172E;--ink:#fff;--ln:#263A55;--mut:#9db4d3;color:#fff;font-family:var(--b);background:radial-gradient(120% 55% at 85% 0,#0b2f60 0,transparent 60%),linear-gradient(180deg,#06172E,#020B18)}"
 +".czo button{font-family:var(--b);cursor:pointer;-webkit-tap-highlight-color:transparent}"
 +".czh{flex:none;display:flex;align-items:center;justify-content:space-between;direction:ltr;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 6px}"
 +".czr{width:48px;height:48px;border-radius:50%;border:2px solid #008CFF;background:rgba(0,140,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex:none;padding:0;box-shadow:0 0 14px rgba(0,140,255,.55),inset 0 0 10px rgba(0,140,255,.3)}"
@@ -712,7 +712,7 @@ function czStyle(){if(document.getElementById("czs"))return;var s=document.creat
 +".czti{font-size:1.9rem;flex:none}.cztx{flex:1;min-width:0;direction:rtl;text-align:right}.cztx b{display:block;font:800 1.15rem var(--d)}.cztx small{display:block;color:#00CFFF;font:700 .95rem var(--b);line-height:1.5;white-space:normal}"
 +".czcn{flex:none;min-width:84px;text-align:center;padding:8px 10px;border:2px solid #008CFF;border-radius:999px;font:800 1.3rem var(--d);direction:ltr;box-shadow:0 0 10px rgba(0,140,255,.5)}"
 +".czp{margin-top:10px;border:2px solid #008CFF;border-radius:26px;padding:8px;background:linear-gradient(160deg,#0a2a55,#020B18);box-shadow:0 0 22px rgba(0,140,255,.45),inset 0 0 20px rgba(0,140,255,.15)}"
-+".czim{display:block;width:100%;height:auto;border-radius:18px;margin:0 0 8px}.czim:last-child{margin:0}"
++".czz{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:999px;background:rgba(2,11,24,.82);border:1.5px solid #008CFF;color:#fff;font:700 .8rem var(--b);pointer-events:none;box-shadow:0 0 10px rgba(0,140,255,.5)}.czim{cursor:zoom-in;display:block;width:100%;height:auto;border-radius:18px;margin:0 0 8px}.czim:last-child{margin:0}"
 +".czph{min-height:260px;border:2px dashed rgba(255,255,255,.85);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}"
 +".czph svg{width:84px;height:84px;opacity:.92}.czph b{font:800 1.25rem var(--d)}.czph em{font:italic 800 1.5rem Georgia,serif;color:#00CFFF}.czph small{color:#9db4d3;font:600 .85rem var(--b)}"
 +".czg{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}"
@@ -729,9 +729,9 @@ function czStyle(){if(document.getElementById("czs"))return;var s=document.creat
 +".czf button:active{transform:scale(.95)}.czf button svg{width:26px;height:26px}"
 +".czf .czgo{min-height:80px;margin-top:-10px;background:linear-gradient(180deg,#2aa8ff,#008CFF);border-color:#8fd6ff;box-shadow:0 0 22px rgba(0,207,255,.8);font-size:.95rem;font-weight:800}.czf .czgo svg{width:32px;height:32px}"
 +".czf button:disabled{opacity:.4}";document.head.appendChild(s)}
-function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=cdSeq(d),dm=store.g("dm",{}),pre="cell-"+q.k+"-",o=el("div","czo"),w=el("div","czb");czStyle();o.id="crd";
+function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"rest",d:60}],dm=store.g("dm",{}),pre="cell-"+q.k+"-",o=el("div","czo"),w=el("div","czb");czStyle();o.id="crd";
   var nxt=0,dn=0,ix=-1,end=0,left=0,run=false,tick=null,mute=false,lastC=null,ow=null,orr=null,sdA=[],man={w:null,r:null},mTick=null;
-  var WN=S.filter(function(x){return x.t=="work"}).length,bW=30,bR=d.rs>0?d.rs:45;for(var z=0;z<S.length;z++)if(S[z].t=="work"){bW=S[z].d;break}
+  var bW=30,bR=60,lg=false;
   var IC={back:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
     play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
     prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-6 6 6 6M20 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg>',
@@ -756,12 +756,13 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=cdSeq(d),dm=store.g("
   var hd=el("div","czh"),bk=el("button","czr"),lg=el("div","czlg"),li=el("img"),lt=el("div","czlt"),sn=el("button","czr","🔊");
   bk.innerHTML=IC.back;bk.setAttribute("aria-label","رجوع");bk.onclick=closeCd;li.src=$("lg").src;li.alt="ZEDAM GYM";lt.innerHTML="<b>ZEDAM</b><b>GYM</b>";lg.appendChild(li);lg.appendChild(lt);sn.setAttribute("aria-label","الصوت");
   sn.onclick=function(){mute=!mute;sn.textContent=mute?"🔇":"🔊"};hd.appendChild(bk);hd.appendChild(lg);hd.appendChild(sn);
-  var tb=el("div","czt"),ti=el("span","czti","🏃"),tx=el("div","cztx"),tt=el("b","",(q.t&&q.t!="كارديو")?q.t:"برنامج الكارديو"),ts=el("small"),cc=el("div","czcn","1 / "+WN);
+  var tb=el("div","czt"),ti=el("span","czti","🏃"),tx=el("div","cztx"),tt=el("b","",(q.t&&q.t!="كارديو")?q.t:"برنامج الكارديو"),ts=el("small"),cc=el("div","czcn","1");
   tx.appendChild(tt);tx.appendChild(ts);tb.appendChild(ti);tb.appendChild(tx);tb.appendChild(cc);w.appendChild(tb);
   /* مساحة قالب التمارين (صور الجداول المرفوعة من التحرير: JPG وPNG وWebP وGIF، بنسبتها الأصلية) */
   var tpl=el("div","czp"),tbs=d.tb.filter(function(t){return dm[pre+"t"+t]});
   if(tbs.length)tbs.forEach(function(t){var k=pre+"t"+t,m=dm[k],im=el("img","czim");im.src=cdUrl(k,m);im.alt="قالب التمارين";im.onclick=function(){openFS(im.src,/^video\//.test(m.t))};tpl.appendChild(im)});
   else{var ph=el("div","czph");ph.innerHTML=IC.img+(ADMIN?"<b>ضع هنا قالب التمارين</b><em>Canva</em><small>من ⚙️ تحرير الخانة ← جداول مصممة</small>":"<b>لا يوجد قالب تمارين بعد</b>");tpl.appendChild(ph)}
+  if(tbs.length){tpl.style.position="relative";var zb=el("div","czz","🔍 اضغط للتكبير");tpl.appendChild(zb)}
   w.appendChild(tpl);
   /* المؤقتان */
   var K={},gr=el("div","czg");
@@ -775,20 +776,17 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=cdSeq(d),dm=store.g("
   function mStop(k){man[k]=null;if(!man.w&&!man.r&&mTick){clearInterval(mTick);mTick=null}}
   function mStart(k){if(man[k]){mStop(k);paint();return}if(ix>=0&&ix<S.length){toast("المؤقت الرئيسي قيد التشغيل");return}var s=curV(k);man[k]={end:Date.now()+s*1000,tot:s};bp(520,.15);if(!mTick)mTick=setInterval(mLoop,250);paint()}
   function mLoop(){["w","r"].forEach(function(k){var m=man[k];if(!m)return;var r=(m.end-Date.now())/1000,c=Math.ceil(r);if(c!=m.c){m.c=c;if(c<=7&&c>0)wb(c)}if(r<=0){mStop(k);bp(880,.5);vb([200,100,200])}});paint()}
-  var chip=el("div","pm","⏱ ~"+cdMin(d)+" · "+d.ex.filter(function(e){return e.n&&e.s>0}).length+" تمرين · 🔥 حصص كارديو آخر 7 أيام: "+wkCount());chip.style.cssText="text-align:center;font-weight:700;margin-top:12px";w.appendChild(chip);
+  var chip=el("div","pm","🔥 حصص كارديو آخر 7 أيام: "+wkCount());chip.style.cssText="text-align:center;font-weight:700;margin-top:12px";w.appendChild(chip);
   /* أزرار التحكم */
-  var ft=el("div","czf"),pv=el("button"),rs=el("button"),mb=el("button","czgo"),nx=el("button"),vd=el("button");
-  pv.innerHTML=IC.prev+"<span>السابق</span>";rs.innerHTML=IC.rep+"<span>إعادة</span>";nx.innerHTML=IC.next+"<span>التالي</span>";vd.innerHTML=IC.vid+"<span>مشاهدة الفيديو</span>";
-  [pv,rs,mb,nx,vd].forEach(function(b){ft.appendChild(b)});
+  var ft=el("div","czf"),rs=el("button"),mb=el("button","czgo");ft.style.gridTemplateColumns="1fr 2fr";
+  rs.innerHTML=IC.rep+"<span>إعادة</span>";
+  [rs,mb].forEach(function(b){ft.appendChild(b)});
   var ec={};
   function paint(){var s=S[ix],act=ix>=0&&ix<S.length,fin=S.length>0&&ix>=S.length,r=act?(run?(end-Date.now())/1000:left):0,sub;
-    if(!S.length)sub="لا توجد تمارين بعد";
-    else if(fin)sub="🎉 أحسنت! أنهيت التمرين";
-    else if(!act)sub=d.m==1?Math.max(1,d.cr|0)+" جولات":d.ex.filter(function(e){return e.n&&e.s>0}).length+" تمرين";
-    else if(s.t=="warm")sub="استعد · "+f2(r);
-    else if(s.t=="rest")sub="😮‍💨 راحة"+(s.nx?" · التالي: "+s.nx:"");
-    else sub="🔥 "+s.e.n+" · الجولة "+s.k+"/"+s.K;
-    ts.textContent=sub;cc.textContent=(fin?WN:act?Math.max(1,wdone()):Math.min(WN,dn+1))+" / "+WN;gr.classList.toggle("bigm",act);
+    if(!act)sub="جاهز للبدء · الجولة "+(dn+1);
+    else if(s.t=="rest")sub="😮‍💨 وقت الراحة · الجولة "+(dn+1);
+    else sub="🔥 وقت التمرين · الجولة "+(dn+1);
+    ts.textContent=sub;cc.textContent=String(dn+1);gr.classList.toggle("bigm",act);
     ["w","r"].forEach(function(k){var c=K[k],live=act&&(s.t==(k=="w"?"work":"rest")||(k=="w"&&s.t=="warm")),rem,fr,on=false,cv=curV(k);
       if(live){rem=r;fr=sd0(ix)?r/sd0(ix):0;on=true}else if(man[k]){rem=(man[k].end-Date.now())/1000;fr=rem/man[k].tot;on=true}else{rem=cv;fr=rem/90}
       c.nu.textContent=f2(rem);c.fl.style.width=Math.max(0,Math.min(100,fr*100))+"%";c.c.classList.toggle("on",on);c.c.classList.toggle("live",live);c.ht.textContent=(live&&s.t=="warm")?"استعد":c.t0;c.c.classList.toggle("warn",on&&rem>0&&rem<=7);c.hb.classList.toggle("on",!!man[k]);c.pb.forEach(function(p){p[1].classList.toggle("sel",p[0]==cv)})});
@@ -801,23 +799,14 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=cdSeq(d),dm=store.g("
     ix=Math.max(0,i);sdA[ix]=dur(S[ix]);left=sdA[ix];end=Date.now()+left*1000;run=true;lastC=null;bp(S[ix].t=="work"?880:520,.35);vb(150);if(!tick)tick=setInterval(loop,200);paint()}
   function loop(){if(!run)return;var r=(end-Date.now())/1000,c=Math.ceil(r);if(c!=lastC){if(c<=7&&c>0)wb(c);lastC=c}if(r<=0){adv();return}paint()}
   /* بعد انتهاء الراحة يعود المؤقت للوضع الأصلي ولا ينطلق التمرين التالي تلقائياً */
-  function adv(){if(S[ix]&&S[ix].t=="rest"){var j=nextW();dn=wdone();stop();ix=-1;nxt=j<0?0:j;bp(880,.5);vb([200,100,200]);paint()}else go(ix+1)}
+  function adv(){if(S[ix]&&S[ix].t=="rest"){dn++;logS();stop();ix=-1;nxt=0;bp(880,.5);vb([200,100,200]);paint()}else go(ix+1)}
+  function logS(){if(lg)return;lg=true;try{var a=JSON.parse(localStorage.getItem("zg:cardio")||"[]");a.push({d:td(),s:total(),k:q.k});localStorage.setItem("zg:cardio",JSON.stringify(a.slice(-60)))}catch(e){}}
   function nextW(){for(var j=ix+1;j<S.length;j++)if(S[j].t=="work")return j;return -1}
   function prevW(f){for(var j=f-1;j>=0;j--)if(S[j].t=="work")return j;return -1}
   function begin(i){mStop("w");mStop("r");wk();go(i)}
   mb.onclick=function(){if(!S.length){toast("لا توجد تمارين بعد");return}if(ix<0||ix>=S.length){if(ix>=S.length){dn=0;nxt=0}begin(nxt)}else if(run){left=(end-Date.now())/1000;run=false;paint()}else{end=Date.now()+left*1000;run=true;wk();paint()}};
-  nx.onclick=function(){if(!S.length||ix>=S.length)return;var j=nextW();if(ix<0){for(j=nxt+1;j<S.length&&S[j].t!="work";j++);if(j<S.length){if(S[nxt].t=="work")dn++;nxt=j}paint()}else go(j<0?S.length:j)};
-  pv.onclick=function(){if(!S.length)return;if(ix<0){var q2=prevW(nxt);if(q2>=0){nxt=q2;dn=Math.max(0,dn-1)}paint();return}var j=prevW(ix>=S.length?S.length:ix);if(j<0){j=(ix<S.length&&S[ix].t=="work")?ix:nextW();if(j<0)j=0}go(j)};
   rs.onclick=function(){stopAll();ix=-1;nxt=0;dn=0;sdA=[];paint()};
-  vd.onclick=function(){var e=null,j;if(ix>=0&&ix<S.length){if(S[ix].t=="work")e=S[ix].e;else{j=nextW();if(j<0)j=prevW(ix);if(j>=0)e=S[j].e}}if(!e)for(j=ix<0?nxt:0;j<S.length;j++)if(S[j].t=="work"){e=S[j].e;break}
-    if(!e){toast("لا توجد تمارين بعد");return}var vk=pre+"e"+e.id,vm=dm[vk];if(vm)openFS(cdUrl(vk,vm),/^video\//.test(vm.t));else toast("لا يوجد فيديو لهذا التمرين")};
-  /* التمارين */
-  var lh=el("h3","","🏃 التمارين");lh.style.margin="18px 0 0";w.appendChild(lh);
-  d.ex.forEach(function(e,j){if(!e.n||!(e.s>0))return;var c=el("div","zg"),h=el("div"),m=el("div","pm"),vk=pre+"e"+e.id,vm=dm[vk];c.style.marginTop="10px";c.style.borderWidth="2px";
-    h.textContent=(j+1)+". "+e.n;h.style.cssText="font:800 1.1rem var(--d)";m.textContent="⏱ "+e.s+" ثانية"+(d.m==1?"":" × "+(e.r||1)+" جولة");c.appendChild(h);c.appendChild(m);
-    if(vm){var vb2=el("button","","▶ شاهد التمرين");vb2.style.cssText="width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px solid #008CFF;background:transparent;color:var(--ink);font:700 1rem var(--b)";vb2.onclick=function(){openFS(cdUrl(vk,vm),/^video\//.test(vm.t))};c.appendChild(vb2)}
-    ec[e.id]=c;w.appendChild(c)});
-  if(d.m==1){var cn=el("div","pm","نمط دائري: تُعاد كل التمارين "+Math.max(1,d.cr|0)+" جولات، وراحة "+d.rr+" ثانية بين الجولات.");cn.style.cssText="font-size:.9rem;margin-top:8px";w.appendChild(cn)}
+  
   /* مناطق النبض */
   var hz=el("div","zg"),hh=el("h3","","❤️ مناطق النبض"),ag=el("input","tin"),ou=el("div","pm"),bd=(curM()||{}).bd,a0=bd?Math.floor((Date.now()-new Date(bd))/31557600000):"";
   hz.style.marginTop="18px";ag.type="number";ag.inputMode="numeric";ag.placeholder="عمرك بالسنوات";ag.value=a0>=10&&a0<=90?a0:"";ag.style.cssText="width:100%;margin-top:6px";ag.setAttribute("aria-label","عمرك");ou.style.cssText="line-height:1.9;margin-top:8px";
@@ -831,27 +820,10 @@ function cardioEdit(q,L){if($("cre"))return;var d=cdDef(q),pre="cell-"+q.k+"-",s
   function nf(lab,get,set,mn,mx){var r=el("div","tfd"),l=el("label","",lab),i=el("input","tin");i.type="number";i.inputMode="numeric";i.value=get();i.dir="ltr";i.style.width="100%";i.oninput=function(){var v=parseInt(i.value);if(isNaN(v))return;set(Math.max(mn,Math.min(mx,v)));sv()};i.onchange=function(){i.value=get()};r.appendChild(l);r.appendChild(i);return r}
   function nid(){return Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)}
   function render(){w.innerHTML="";var dm=store.g("dm",{});
-    var hint=el("div","pm","كل تعديل يُحفظ فوراً على هذا الجهاز، ولا يظهر للمتدربين إلا بعد ضغط «تم ✓» في الصفحة الرئيسية. الملفات حتى 20 ميغابايت.");hint.style.fontSize=".9rem";w.appendChild(hint);
-    var sc=el("div","zg");sc.style.marginTop="12px";sc.appendChild(el("h3","","الإعدادات"));
-    sc.appendChild(nf("ثواني الاستعداد قبل البدء",function(){return d.w},function(v){d.w=v},0,120));
-    sc.appendChild(nf("ثواني الراحة بين التمارين والجولات",function(){return d.rs},function(v){d.rs=v},0,300));
-    var ml=el("div","tfd"),ms=el("select","tin");ml.appendChild(el("label","","نمط الجولات"));[["0","لكل تمرين جولاته الخاصة"],["1","دائري: تُعاد كل التمارين"]].forEach(function(x){var op=el("option","",x[1]);op.value=x[0];ms.appendChild(op)});ms.value=String(d.m);ms.style.width="100%";ms.onchange=function(){d.m=+ms.value;sv();render()};ml.appendChild(ms);sc.appendChild(ml);
-    if(d.m==1){sc.appendChild(nf("عدد الجولات الدائرية",function(){return d.cr},function(v){d.cr=v},1,20));sc.appendChild(nf("ثواني الراحة بين الجولات",function(){return d.rr},function(v){d.rr=v},0,600))}
-    w.appendChild(sc);
-    var lh=el("h3","","التمارين ("+d.ex.length+")");lh.style.margin="18px 0 0";w.appendChild(lh);
-    d.ex.forEach(function(e,j){var c=el("div","zg"),nI=el("input","tin"),row=el("div"),vk=pre+"e"+e.id,vm=dm[vk],st=el("div","vn",vm?"✅ يوجد فيديو أو صورة":"لا يوجد فيديو بعد"),up=el("button","qadd",vm?"🎬 استبدال الفيديو":"🎬 رفع فيديو التمرين"),fi=el("input"),ctl=el("div"),u=el("button","qmv","↑"),dn=el("button","qmv","↓"),x=el("button","lk","حذف التمرين");
-      c.style.marginTop="10px";nI.value=e.n||"";nI.placeholder="اسم التمرين";nI.maxLength=50;nI.style.cssText="width:100%;font-weight:800";nI.oninput=function(){e.n=nI.value;sv()};
-      row.style.cssText="display:flex;gap:8px;margin-top:8px";var f1=nf("ثواني الأداء",function(){return e.s||0},function(v){e.s=v},0,600);f1.style.flex="1";row.appendChild(f1);
-      if(d.m!=1){var f2=nf("عدد الجولات",function(){return e.r||1},function(v){e.r=v},1,20);f2.style.flex="1";row.appendChild(f2)}
-      fi.type="file";fi.accept="video/mp4,image/gif,image/*";fi.style.display="none";up.onclick=function(){fi.click()};fi.onchange=function(){var f=fi.files[0];fi.value="";if(f)upCell(vk,f,st,function(){render()})};
-      ctl.style.cssText="display:flex;gap:8px;margin-top:8px;align-items:center";[u,dn].forEach(function(b){b.style.cssText="position:static;width:44px;height:40px"});u.disabled=j==0;dn.disabled=j==d.ex.length-1;
-      u.onclick=function(){var t=d.ex[j];d.ex[j]=d.ex[j-1];d.ex[j-1]=t;sv();render()};dn.onclick=function(){var t=d.ex[j];d.ex[j]=d.ex[j+1];d.ex[j+1]=t;sv();render()};
-      x.onclick=function(){if(x.dataset.c){delCellImg(vk);d.ex.splice(j,1);sv();render()}else{x.dataset.c="1";x.textContent="تأكيد الحذف؟";setTimeout(function(){x.dataset.c="";x.textContent="حذف التمرين"},3000)}};
-      ctl.appendChild(u);ctl.appendChild(dn);ctl.appendChild(x);
-      [nI,row,st,up,fi,ctl].forEach(function(n){c.appendChild(n)});w.appendChild(c)});
-    var ad=el("button","qadd","+ إضافة تمرين");ad.style.cssText="width:100%;margin-top:12px";ad.onclick=function(){d.ex.push({id:nid(),n:"",s:30,r:3});sv();render()};w.appendChild(ad);
-    var th=el("h3","","جداول مصممة ("+d.tb.length+")");th.style.margin="18px 0 0";w.appendChild(th);
-    var tn=el("div","pm","ارفع قالب التمارين الذي صممته في Canva (JPG أو PNG أو WebP أو GIF)، فيظهر للمتدرب بنسبته الأصلية في أعلى واجهة الكارديو. يمكن استبداله لاحقاً بحذفه ورفع غيره دون تعديل الكود.");tn.style.fontSize=".9rem";w.appendChild(tn);
+    var hint=el("div","pm","كل تعديل يُحفظ فوراً على هذا الجهاز، ولا يظهر للمتدربين إلا بعد ضغط «تم ✓» في الصفحة الرئيسية. الصور حتى 20 ميغابايت.");hint.style.fontSize=".9rem";w.appendChild(hint);
+    
+    var th=el("h3","","جداول مصممة ("+d.tb.length+")");th.style.margin="14px 0 0";w.appendChild(th);
+    var tn=el("div","pm","ارفع قالب التمارين الذي صممته في Canva (JPG أو PNG أو WebP أو GIF)، فيظهر للمتدرب بنسبته الأصلية في أعلى واجهة الكارديو، ويمكنه تكبيره بالضغط عليه. للاستبدال احذف الجدول وارفع غيره.");tn.style.fontSize=".9rem";w.appendChild(tn);
     d.tb.forEach(function(t,j){var k=pre+"t"+t,m=dm[k],c=el("div","zg");c.style.marginTop="10px";
       if(m){var im=el("img");im.src=cdUrl(k,m);im.style.cssText="width:100%;border-radius:12px;display:block";c.appendChild(im)}else c.appendChild(el("div","vn","الملف غير موجود"));
       var x=el("button","lk","حذف الجدول");x.onclick=function(){if(x.dataset.c){delCellImg(k);d.tb.splice(j,1);sv();render()}else{x.dataset.c="1";x.textContent="تأكيد الحذف؟";setTimeout(function(){x.dataset.c="";x.textContent="حذف الجدول"},3000)}};c.appendChild(x);w.appendChild(c)});
