@@ -681,6 +681,22 @@ function cdSeq(d){var S=[],ex=d.ex.filter(function(e){return e.n&&e.s>0});if(d.w
   S.forEach(function(x,j){if(x.t!="work"){for(var n=j+1;n<S.length;n++)if(S[n].t=="work"){x.nx=S[n].e.n;break}}});return S}
 function cdMin(d){var s=cdSeq(d).reduce(function(a,x){return a+x.d},0);return s<60?s+" ثانية":Math.max(1,Math.round(s/60))+" دقيقة"}
 function cdKeys(q){var d=cdDef(q),k="cell-"+q.k+"-";return d.ex.map(function(e){return k+"e"+e.id}).concat(d.tb.map(function(t){return k+"t"+t}))}
+/* تكبير القالب بإصبعين داخل مكانه فقط (الصفحة لا تتكبر): قرصة، سحب بعد التكبير، نقرتان */
+function czZoom(wr,im){var k=1,tx=0,ty=0,P={},g=null,lt=0,lx=0,ly=0,mv=false;
+  function ap(){var mx=Math.max(0,(wr.clientWidth*k-wr.clientWidth)/2),my=Math.max(0,(wr.clientHeight*k-wr.clientHeight)/2);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));im.style.transform="translate("+tx+"px,"+ty+"px) scale("+k+")";wr.style.touchAction=k>1?"none":"pan-y"}
+  function pts(){return Object.keys(P).map(function(i){return P[i]})}
+  function ctr(a,b){var r=wr.getBoundingClientRect();return{x:(a.x+b.x)/2-(r.left+r.width/2),y:(a.y+b.y)/2-(r.top+r.height/2)}}
+  function reset(){k=1;tx=0;ty=0;ap()}
+  wr.addEventListener("pointerdown",function(e){P[e.pointerId]={x:e.clientX,y:e.clientY};try{wr.setPointerCapture(e.pointerId)}catch(_){}
+    var a=pts();if(a.length==2){var c=ctr(a[0],a[1]);g={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:k,px:(c.x-tx)/k,py:(c.y-ty)/k};mv=true}
+    else if(a.length==1){g={x:e.clientX,y:e.clientY,tx:tx,ty:ty};mv=false}});
+  wr.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;P[e.pointerId]={x:e.clientX,y:e.clientY};var a=pts();
+    if(a.length>=2&&g&&g.d){var c=ctr(a[0],a[1]),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);k=Math.max(1,Math.min(6,g.k*d/g.d));tx=c.x-g.px*k;ty=c.y-g.py*k;mv=true;ap()}
+    else if(a.length==1&&g&&g.x!==undefined){var dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)+Math.abs(dy)>8)mv=true;if(k>1){tx=g.tx+dx;ty=g.ty+dy;ap()}}});
+  function end(e,cancel){if(!P[e.pointerId])return;delete P[e.pointerId];var a=pts();
+    if(a.length==1){g={x:a[0].x,y:a[0].y,tx:tx,ty:ty};mv=true}
+    else if(!a.length){if(!cancel&&!mv){var n=Date.now();if(n-lt<320&&Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly)<30){if(k>1)reset();else{var r=wr.getBoundingClientRect(),cx=e.clientX-(r.left+r.width/2),cy=e.clientY-(r.top+r.height/2);k=2.5;tx=cx-cx*k;ty=cy-cy*k;ap()}lt=0}else{lt=n;lx=e.clientX;ly=e.clientY}}g=null;if(k<1.02)reset()}}
+  wr.addEventListener("pointerup",function(e){end(e,false)});wr.addEventListener("pointercancel",function(e){end(e,true)})}
 function cdUrl(key,m){return DS()+"public/designs/"+key+"?v="+encodeURIComponent((m&&m.v)||"")}
 function cardioCell(q,i,L){var d=cdDef(q),n=d.tb.length,sub="";
   if(EDIT){var c=el("div","qc ed"),a=el("textarea","qi"),x=el("button","qx2","✕"),sm=el("div","vn",n?"🖼 جداول مصممة: "+n:"⚠️ لا جدول بعد (الخانة مخفية للمتدربين)"),eb=el("button","qadd","🖼 تحرير الجداول");
@@ -712,7 +728,7 @@ function czStyle(){if(document.getElementById("czs"))return;var s=document.creat
 +".czti{font-size:1.9rem;flex:none}.cztx{flex:1;min-width:0;direction:rtl;text-align:right}.cztx b{display:block;font:800 1.15rem var(--d)}.cztx small{display:block;color:#00CFFF;font:700 .95rem var(--b);line-height:1.5;white-space:normal}"
 +".czcn{flex:none;min-width:84px;text-align:center;padding:8px 10px;border:2px solid #008CFF;border-radius:999px;font:800 1.3rem var(--d);direction:ltr;box-shadow:0 0 10px rgba(0,140,255,.5)}"
 +".czp{margin-top:10px;border:2px solid #008CFF;border-radius:26px;padding:8px;background:linear-gradient(160deg,#0a2a55,#020B18);box-shadow:0 0 22px rgba(0,140,255,.45),inset 0 0 20px rgba(0,140,255,.15)}"
-+".czz{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:999px;background:rgba(2,11,24,.82);border:1.5px solid #008CFF;color:#fff;font:700 .8rem var(--b);pointer-events:none;box-shadow:0 0 10px rgba(0,140,255,.5)}.czim{cursor:zoom-in;display:block;width:100%;height:auto;border-radius:18px;margin:0 0 8px}.czim:last-child{margin:0}"
++".czw{overflow:hidden;border-radius:18px;margin:0 0 8px;touch-action:pan-y;-webkit-user-select:none;user-select:none}.czw:last-child{margin:0}.czw .czim{margin:0;border-radius:0;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}.czim{display:block;width:100%;height:auto;border-radius:18px;margin:0 0 8px}.czim:last-child{margin:0}"
 +".czph{min-height:260px;border:2px dashed rgba(255,255,255,.85);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}"
 +".czph svg{width:84px;height:84px;opacity:.92}.czph b{font:800 1.25rem var(--d)}.czph em{font:italic 800 1.5rem Georgia,serif;color:#00CFFF}.czph small{color:#9db4d3;font:600 .85rem var(--b)}"
 +".czg{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}"
@@ -760,9 +776,8 @@ function cardioOpen(q){if($("crd"))return;var d=cdDef(q),S=[{t:"work",d:30},{t:"
   tx.appendChild(tt);tx.appendChild(ts);tb.appendChild(ti);tb.appendChild(tx);tb.appendChild(cc);w.appendChild(tb);
   /* مساحة قالب التمارين (صور الجداول المرفوعة من التحرير: JPG وPNG وWebP وGIF، بنسبتها الأصلية) */
   var tpl=el("div","czp"),tbs=d.tb.filter(function(t){return dm[pre+"t"+t]});
-  if(tbs.length)tbs.forEach(function(t){var k=pre+"t"+t,m=dm[k],im=el("img","czim");im.src=cdUrl(k,m);im.alt="قالب التمارين";im.onclick=function(){openFS(im.src,/^video\//.test(m.t))};tpl.appendChild(im)});
+  if(tbs.length)tbs.forEach(function(t){var k=pre+"t"+t,m=dm[k],im=el("img","czim");im.src=cdUrl(k,m);im.alt="قالب التمارين";im.draggable=false;var wz=el("div","czw");wz.appendChild(im);czZoom(wz,im);tpl.appendChild(wz)});
   else{var ph=el("div","czph");ph.innerHTML=IC.img+(ADMIN?"<b>ضع هنا قالب التمارين</b><em>Canva</em><small>من ⚙️ تحرير الخانة ← جداول مصممة</small>":"<b>لا يوجد قالب تمارين بعد</b>");tpl.appendChild(ph)}
-  if(tbs.length){tpl.style.position="relative";var zb=el("div","czz","🔍 اضغط للتكبير");tpl.appendChild(zb)}
   w.appendChild(tpl);
   /* المؤقتان */
   var K={},gr=el("div","czg");
