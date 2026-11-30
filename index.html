@@ -970,7 +970,7 @@ function lvFetch(){var go=function(){return(ADMIN?aapi:api)("GET","gym_levels?se
     if(!Array.isArray(c)||!c.length||LVE)return;
     if(JSON.stringify(c)!=JSON.stringify(LV)){LV=c;lvSave();if(!LV.some(function(y){return y.id==VID})){VID=LV[0].id;store.s("lvcur:"+BP,VID);CP=ck();showProg()}else vch()}}).catch(function(){})}
 function lvNew(){var id="l"+Date.now().toString(36);LV.push({id:id,n:"برنامج "+(LV.length+1)});lvSave();LVE=true;VID=id;store.s("lvcur:"+BP,id);CP=ck();showProg()}
-function vch(){if(window.npR)window.npR();var c=$("vch"),m=$("vm");c.innerHTML="";m.innerHTML="";
+function vch(){var c=$("vch"),m=$("vm");c.innerHTML="";m.innerHTML="";
   LV.forEach(function(x,ix){var ml=lvMonthLocked(ix,x.id),b=el("button","vchip"+(x.id==VID?" on":""),x.n+((ml||(LOCKED[x.id]&&!ADMIN&&!lvBypass(ix)&&!store.g("lvc:"+lc(x.id),null)))?" 🔒":""));b.onclick=function(){if(ml){toast("🔒 يفتح هذا المستوى بتاريخ "+fd(lvDate(ix)));return}VID=x.id;store.s("lvcur:"+BP,x.id);CP=ck();showProg()};c.appendChild(b)});
   if(!ADMIN)return;
   var ad=el("button","vchip vadd","+ برنامج");ad.setAttribute("aria-label","إضافة برنامج");ad.onclick=lvNew;c.appendChild(ad);
@@ -986,9 +986,7 @@ function vch(){if(window.npR)window.npR();var c=$("vch"),m=$("vm");c.innerHTML="
       mk("▶","تقديم",function(){var y=LV[i-1];LV[i-1]=LV[i];LV[i]=y;lvSave();vch()},i==0);
       mk("◀","تأخير",function(){var y=LV[i+1];LV[i+1]=LV[i];LV[i]=y;lvSave();vch()},i==LV.length-1);
       mk("✕","حذف المستوى",function(){if(!confirm("حذف مستوى «"+x.n+"»؟ تبقى تصاميمه محفوظة في الخادم."))return;LV.splice(i,1);lvSave();if(x.id==VID){VID=LV[0].id;store.s("lvcur:"+BP,VID);CP=ck();showProg()}else vch()},LV.length<=1);
-      var bk2=el("div"),nb=el("div");bk2.appendChild(r);nb.style.cssText="display:grid;gap:6px;margin:-2px 0 16px;padding-bottom:12px;border-bottom:1px dashed var(--ln)";
-        [["nt","📝 ملاحظات هذا البرنامج (كل سطر ملاحظة)"],["tp","💡 نصائح هذا البرنامج (كل سطر نصيحة)"]].forEach(function(f){var a=el("textarea","tin");a.rows=3;a.maxLength=1500;a.value=x[f[0]]||"";a.placeholder=f[1];a.setAttribute("aria-label",f[1]);a.style.cssText="width:100%;resize:vertical;line-height:1.7";a.oninput=function(){x[f[0]]=a.value;lvSave();if(window.npR&&x.id==VID)window.npR()};nb.appendChild(a)});
-        bk2.appendChild(nb);pn.appendChild(bk2)});
+      pn.appendChild(r)});
     pn.appendChild(st);m.appendChild(pn)}
   else m.appendChild(st)}
 /* تصاميم المستويات: تُرفع من وضع المدير إلى Supabase Storage (حاوية designs). مفتاح الملف = رمز البرنامج + "-" + رمز المستوى (b مبتدئ، m متقدم، p متقدم جداً). احتياط: ملف بالاسم نفسه على GitHub مثل cta-b.jpg */
@@ -1039,9 +1037,7 @@ function gateC(mb,live,go){var L=lc(VID),sk="lvc:"+L,sc=store.g(sk,null);
     c.appendChild(t);c.appendChild(i);c.appendChild(b);c.appendChild(e);mb.innerHTML="";mb.appendChild(c);vch()})}
 function showProg(){if(!window.LF||Date.now()-window.LF>60000){window.LF=Date.now();lvFetch()}var box=$("rows"),key=BP+"-"+(VID==""?"m":VID),tk=(showProg.t=(showProg.t||0)+1),mb=el("div"),dc=ADMIN?dcard(key):null,url=DS()+"public/designs/"+key;
   box.innerHTML="";P=[];$("pt").textContent=CT;vch();show("prg");ptStart();
-  var spw=splitW("📋 البرنامج","📝 نصائح و ملاحظات");box.appendChild(spw.bar);box.appendChild(spw.w);
-  window.npR=function(){var cv=LV.filter(function(y){return y.id==VID})[0]||{};spw.b.innerHTML="";spw.b.appendChild(npane(cv.nt,cv.tp))};window.npR();
-  if(dc)spw.a.appendChild(dc);if(ADMIN&&LOCKED[VID])spw.a.appendChild(ccard());spw.a.appendChild(mb);spw.a.appendChild(progTools());
+  if(dc)box.appendChild(dc);if(ADMIN&&LOCKED[VID])box.appendChild(ccard());box.appendChild(mb);box.appendChild(progTools());
   function live(){return tk===showProg.t}
   function none(){if(!live())return;mb.innerHTML="";var n=el("div","pm","قريباً");n.style.marginTop="14px";mb.appendChild(n)}
   function git(){var ex=["jpg","png","jpeg","webp","gif","mp4"],k=0;(function t(){if(!live())return;if(k>=ex.length)return none();var m=mkM(ex[k]=="mp4"?"video/mp4":"image/x");m.onerror=function(){k++;t()};mb.innerHTML="";hsPut(mb,m,CHS);mb.appendChild(fsHint());m.src=key+"."+ex[k]})()}
