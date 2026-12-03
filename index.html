@@ -1145,7 +1145,7 @@ function login(ph0,cd0,ef){ph0=typeof ph0=="string"?ph0:"";var ph=ph0||normPh($(
       if(!r.ok||!r.data){end("تعذر الدخول الآن. أعد المحاولة بعد قليل.");return}
       var d=r.data,t=d.status;
       if(t=="ok"){M={fn:d.first_name,ln:d.last_name,ph:ph};svM();store.s("sbm",{id:d.member_id,sub_end:d.sub_end});store.r("sgp");pushAll().then(function(){return pull()}).then(function(){return fetchBd()}).then(function(){return fetchIntake()}).then(function(){return fetchConf()}).then(function(){store.s("lastph",ph);store.s("lastcd",cd);end();if(curM().bd)showHm();else bdScreen(false)});return}
-      end(t=="expired"?"انتهى اشتراكك. تواصل مع القاعة لتجديده.":t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو الرمز غير صحيح."))})})}
+      if(t=="expired"){end();lockGuest(ph,cd,d);return}end(t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو الرمز غير صحيح."))})})}
 /* ===== دخول المدير: بريد وكلمة مرور حقيقيان ===== */
 /* وضع المدير يبقى طوال جلسة التطبيق فقط؛ عند فتح التطبيق من جديد يبدأ بوضع المتدرب */
 try{if(sessionStorage.getItem("zadm")!="1")store.r("sba")}catch(e){store.r("sba")}
@@ -1338,7 +1338,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="1.3";
+var APP_V="1.4";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -1744,14 +1744,26 @@ function qrScan(){if(!ADMIN)return;var v=ovl("📷 مسح كود متدرب"),w=
   function end(){run=false;obs.disconnect();try{stm&&stm.getTracks().forEach(function(t){t.stop()})}catch(e){}}
   function dec(){if(det)return det.detect(vd).then(function(a){return a&&a[0]?a[0].rawValue:""}).catch(function(){return ""});
     if(window.jsQR&&vd.videoWidth){cv.width=vd.videoWidth;cv.height=vd.videoHeight;cx.drawImage(vd,0,0);var im=cx.getImageData(0,0,cv.width,cv.height),c=window.jsQR(im.data,im.width,im.height);return Promise.resolve(c?c.data:"")}return Promise.resolve("")}
-  function got(txt){var m=/^ZG1:([\w-]{1,64})$/.exec(String(txt).trim());if(!m){ms.textContent="هذا الرمز لا يخص تطبيق القاعة.";return false}
+  function got(txt){var m=/^ZG1(P?):([\w-]{1,64})$/.exec(String(txt).trim());if(!m){ms.textContent="هذا الرمز لا يخص تطبيق القاعة.";return false}
     busy=true;ms.textContent="جارٍ فتح ملف المتدرب...";try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
-    aapi("GET","members?select=*&id=eq."+encodeURIComponent(m[1])).then(function(r){busy=false;if(r.ok&&Array.isArray(r.data)&&r.data[0]){end();v.o.remove();MTAB="s";mdet(r.data[0])}else{ms.textContent=r.status==401?"انتهت جلسة المدير. اخرج من وضع المدير وادخل من جديد.":"لم يُعثر على المتدرب. جرّب مرة أخرى.";setTimeout(loop,1500)}}).catch(function(){busy=false;ms.textContent="تعذر الاتصال. جرّب مرة أخرى.";setTimeout(loop,1500)});return true}
+    aapi("GET","members?select=*&"+(m[1]?"phone":"id")+"=eq."+encodeURIComponent(m[2])).then(function(r){busy=false;if(r.ok&&Array.isArray(r.data)&&r.data[0]){end();v.o.remove();MTAB="s";mdet(r.data[0])}else{ms.textContent=r.status==401?"انتهت جلسة المدير. اخرج من وضع المدير وادخل من جديد.":"لم يُعثر على المتدرب. جرّب مرة أخرى.";setTimeout(loop,1500)}}).catch(function(){busy=false;ms.textContent="تعذر الاتصال. جرّب مرة أخرى.";setTimeout(loop,1500)});return true}
   function loop(){if(!run||busy)return;dec().then(function(t){if(!run)return;if(t&&got(t))return;setTimeout(loop,250)})}
   function go(){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){if(!run){s.getTracks().forEach(function(t){t.stop()});return}stm=s;vd.srcObject=s;return vd.play()}).then(function(){loop()}).catch(function(){ms.textContent="تعذر فتح الكاميرا. اسمح للتطبيق باستخدام الكاميرا من إعدادات الهاتف."})}
   function lib(){if(window.jsQR){go();return}var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js";s.onload=go;s.onerror=function(){ms.textContent="الماسح غير مدعوم على هذا الجهاز. افتح ملف المتدرب من قائمة «المتدربون»."};document.head.appendChild(s)}
   function prep(){if(window.BarcodeDetector){try{det=new window.BarcodeDetector({formats:["qr_code"]});if(window.BarcodeDetector.getSupportedFormats){window.BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf("qr_code")<0){det=null;lib()}else go()}).catch(go);return}go();return}catch(e){det=null}}lib()}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ms.textContent="الكاميرا غير متاحة في هذا المتصفح.";return}prep()}
+function lockGuest(ph,cd,d){if($("lkg"))return;d=d||{};var o=el("div"),w=el("div"),nm=((d.last_name||"")+" "+(d.first_name||"")).trim();
+  o.id="lkg";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","الاشتراك منتهٍ");o.style.cssText="position:fixed;inset:0;z-index:99992;background:var(--bg);overflow:auto";
+  w.style.cssText="max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center";
+  var ic=el("div","","🔒"),t=el("div","","انتهى اشتراكك"),p=el("div","pm","انتهى اشتراكك"+(d.sub_end?" بتاريخ "+fd(d.sub_end):"")+". جدّد اشتراكك ليُفتح التطبيق من جديد، وأرِ الرمز أدناه للمدرّب للتجديد."),st=el("div","vn");
+  ic.style.fontSize="4rem";t.style.cssText="font:800 1.5rem var(--d);margin-top:10px";p.style.cssText="margin-top:10px;font-size:1rem;line-height:1.7";st.style.marginTop="10px";
+  w.appendChild(ic);w.appendChild(t);w.appendChild(p);
+  var ck=el("button","nx","🔄 تحقق الآن");ck.style.marginTop="22px";ck.onclick=function(){stMsg(st,true,"جارٍ التحقق...");login(ph,cd,function(msg){if(curM()){o.remove();return}stMsg(st,false,msg||"لم يُجدَّد الاشتراك بعد.")})};w.appendChild(ck);w.appendChild(st);
+  if(gpn()){var a=el("a","tk","📲 طلب تجديد الاشتراك عبر واتساب");a.href="https://wa.me/"+gpn()+"?text="+encodeURIComponent("السلام عليكم، أرغب في تجديد اشتراكي في ZEDAM GYM."+(nm?" الاسم: "+nm:"")+" · الهاتف: "+ph);a.target="_blank";a.rel="noopener";a.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:12px";w.appendChild(a);
+    var c=el("a","lk","📞 اتصال بالقاعة");c.href="tel:+"+gpn();c.style.cssText="display:block;text-align:center;margin-top:14px";w.appendChild(c)}
+  var bk=el("button","lk","رجوع");bk.style.cssText="display:block;margin:14px auto 0";bk.onclick=function(){o.remove()};w.appendChild(bk);
+  var qc=el("div"),qt=el("div","","📱 رمز اشتراكك"),qv=document.createElement("canvas"),qn=el("div","pm","أرِ هذا الرمز للمدرّب ليجدّد اشتراكك بسرعة.");qc.style.cssText="margin:22px auto 0;padding:16px;max-width:300px;border:2px dashed var(--am);border-radius:18px";qt.style.cssText="font:800 1.1rem var(--d);margin-bottom:10px";qv.style.cssText="width:220px;height:220px;max-width:100%;background:#fff;border-radius:12px;image-rendering:pixelated";try{zgQRdraw(qv,d.member_id?"ZG1:"+d.member_id:"ZG1P:"+ph,440)}catch(e){}qn.style.cssText="margin-top:10px;font-size:.9rem";qc.appendChild(qt);qc.appendChild(qv);qc.appendChild(qn);w.appendChild(qc);
+  o.appendChild(w);document.body.appendChild(o)}
 function lockState(){var m=curM();if(ADMIN||!M.ph||!m)return"";if(m.act===false)return"off";if(m.sub_end&&m.sub_end<td())return"exp";return""}
 function lockOpen(){if($("lkx"))return;var o=el("div"),w=el("div"),ic=el("div","","🔒"),t=el("div"),p=el("div","pm"),st=el("div","vn"),tm=null;
   o.id="lkx";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","الاشتراك منتهٍ");o.style.cssText="position:fixed;inset:0;z-index:99992;background:var(--bg);overflow:auto";
