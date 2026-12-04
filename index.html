@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZEDAM GYM - برنامجي</title>
 <meta name="theme-color" content="#0b0b0b">
+<script id="thm">try{document.documentElement.setAttribute("data-theme",localStorage.getItem("zg_theme")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -333,6 +334,7 @@ body.kb .dbl{display:none}
 .cts{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border:2px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--ink);font:700 .95rem var(--b);text-align:right;cursor:pointer;transition:.18s}
 .cts span{flex:1;min-width:0}.cts b{display:block}.cts small{display:block;margin-top:2px;color:var(--mut);font-weight:500;line-height:1.6}
 .cts.on{border-color:#00CFFF;box-shadow:0 0 16px rgba(0,140,255,.35)}
+#thb.on{border-color:var(--am);box-shadow:none}#thb.on i{background:var(--am)}
 .cts i{flex:none;position:relative;width:52px;height:30px;border-radius:99px;background:#263A55;transition:.2s}
 .cts i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .cts.on i{background:linear-gradient(90deg,#008CFF,#00CFFF)}.cts.on i:after{inset-inline-start:25px}
@@ -411,6 +413,7 @@ body.kb .dbl{display:none}
           <a class="cb" id="ci" target="_blank" rel="noopener" onclick="return cl()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5h.01"/></svg></span><span class="ctx">تقديم استفسار</span><span class="ch">‹</span></a>
         </div>
       <div class="nt" id="nt2"></div>
+      <button class="cts" id="thb" type="button" role="switch" aria-checked="true" onclick="thToggle()" style="margin:0 0 12px"><span><b>🌙 الوضع الداكن</b><small id="ths"></small></span><i></i></button>
       <button class="lk" id="dla" onclick="dlAll()">📥 تحميل البرامج للعمل بدون إنترنت</button>
       <button class="lk" id="mib" onclick="openMe()">👤 معلوماتي الشخصية</button>
       <button id="lgo2" onclick="logout()" style="display:none;width:100%;margin-top:14px;padding:16px;border-radius:14px;border:2px solid var(--am);background:transparent;color:var(--amd);font:800 1.05rem var(--d)">تسجيل الخروج</button>
@@ -1338,7 +1341,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="1.4";
+var APP_V="1.5";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -1930,6 +1933,11 @@ function openAnnEdit(){if($("ane"))return;
   aapi("GET",ANQ).then(function(r){if(!r.ok||!Array.isArray(r.data)){top.style.color="#ff6b6b";top.textContent=annErr(r);return}L=annSortL(r.data);sync();render()})}
 function gsOpen(){$("gs").className="gs"}
 function gsClose(){var g=$("gs");if(g)g.className="gs hid"}
+function thApply(d,keep){var r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");if(keep){try{localStorage.setItem("zg_theme",d?"dark":"light")}catch(e){}}
+  var c=(getComputedStyle(r).getPropertyValue("--hd")||"").trim()||(d?"#0b0b0b":"#ffffff"),mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",c);
+  var b=$("thb");if(b){b.classList.toggle("on",d);b.setAttribute("aria-checked",d?"true":"false");var s=$("ths");if(s)s.textContent=d?"مفعّل — الخلفية داكنة":"معطّل — الخلفية فاتحة"}}
+function thToggle(){thApply(document.documentElement.getAttribute("data-theme")=="light",true)}
+thApply(document.documentElement.getAttribute("data-theme")!="light",false);
 (function(){var g=$("gs");if(g)g.addEventListener("click",function(e){if(e.target.closest("#cr,#mib,#adb,#lgo2"))setTimeout(gsClose,0)})})();
 function openRules(){if($("rls"))return;
   var o=el("div"),bar=el("div"),w=el("div"),cl=el("button","","✕ إغلاق"),editing=false;
