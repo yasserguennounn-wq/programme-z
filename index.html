@@ -352,7 +352,7 @@ body.kb .dbl{display:none}
   <p id="stp"></p>
   <div class="fm" id="fm">
     <div class="fd" id="fph"><label for="ph" class="sr">رقم الهاتف</label><div class="pw"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="#fff"/><rect x="8" y="4.5" width="8" height="12" rx="1" fill="#111"/><circle cx="12" cy="19.2" r="1.1" fill="#111"/></svg></span><input id="ph" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="رقم الهاتف" autocomplete="tel" maxlength="16"></div><div class="m" id="eph"></div></div>
-    <div class="fd" id="fcd"><label for="cd" class="sr">رمز الدخول (من القاعة)</label><div class="pw"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#fff"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#111"/><rect x="11.3" y="15" width="1.4" height="3.4" rx=".7" fill="#111"/></svg></span><input id="cd" type="text" inputmode="numeric" dir="ltr" style="text-align:right" placeholder="رمز الدخول (من القاعة)" autocomplete="off" maxlength="12" onkeydown="if(event.key=='Enter')login()"><button type="button" class="eye" id="eye" onclick="eyeT()" aria-label="إخفاء الرمز"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="m" id="ecd"></div></div>
+    <div class="fd" id="fcd"><label for="cd" class="sr">كلمة السر</label><div class="pw"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#fff"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#111"/><rect x="11.3" y="15" width="1.4" height="3.4" rx=".7" fill="#111"/></svg></span><input id="cd" type="text" inputmode="text" dir="ltr" style="text-align:right" placeholder="كلمة السر" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" onkeydown="if(event.key=='Enter')login()"><button type="button" class="eye" id="eye" onclick="eyeT()" aria-label="إخفاء الرمز"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="m" id="ecd"></div></div>
     <button class="nx" id="lgb" onclick="login()">دخول</button>
     <div class="m" id="lms" style="color:#ff6b6b;margin-top:10px;text-align:center"></div>
     <a class="lk" id="lsg" onclick="sgForm()" style="display:block;text-align:center;margin-top:18px;color:#fff;font-weight:800;font-size:1.1rem;cursor:pointer">إنشاء حساب جديد</a>
@@ -364,6 +364,7 @@ body.kb .dbl{display:none}
     <div class="fd"><label for="sgl">اللقب</label><input id="sgl" type="text" autocomplete="family-name" maxlength="40"></div>
     <div class="fd"><label for="sgn">الاسم</label><input id="sgn" type="text" autocomplete="given-name" maxlength="40"></div>
     <div class="fd"><label for="sgp">رقم الهاتف</label><input id="sgp" type="tel" inputmode="tel" dir="ltr" style="text-align:right" autocomplete="tel" maxlength="16"></div>
+    <div class="fd"><label for="sgc">كلمة السر</label><input id="sgc" type="password" inputmode="text" dir="ltr" style="text-align:right" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="اكتب كلمة سر تتذكرها (حروف أو أرقام)"><a class="lk" role="button" tabindex="0" onclick="sgEye()" style="display:inline-block;margin-top:6px">👁 إظهار / إخفاء</a><div class="m" style="margin-top:4px">ستدخل بها مع رقم هاتفك في كل مرة.</div></div>
     <div class="fd"><label for="sgb">تاريخ الميلاد</label><input id="sgb" type="text" dir="ltr" style="text-align:right"></div>
     <button class="nx" id="sgx" onclick="sgSend()">إرسال طلب التسجيل</button>
     <div class="m" id="sgs" style="margin-top:10px;text-align:center;color:#ff6b6b"></div>
@@ -1135,10 +1136,10 @@ function logout(){flush().then(function(){clearMember();stForm()})}
 /* ===== دخول المتدرب: رقم الهاتف + رمز من القاعة ===== */
 function normPh(v){var p=String(v).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\s.\-()]/g,"");return/^(0|\+?213)[567]\d{8}$/.test(p)?p.replace(/^\+?213/,"0"):""}
 function stForm(msg){SPL=false;$("sb").className="hid bk2";$("fm").className="fm";$("sgm").className="fm hid";$("sgd").className="fm hid";$("stp").textContent="";$("stp").className="";$("ph").value=store.g("lastph","")||"";$("cd").value=store.g("lastcd","")||"";var cdi=$("cd");cdi.type="text";if(typeof EYE_ON!="undefined"){$("eye").innerHTML=EYE_ON;$("eye").setAttribute("aria-label","إخفاء الرمز")}["ph","cd"].forEach(function(k){setE(k,"")});$("lms").textContent=msg||"";var sp0=store.g("sgp",null);if(sp0&&!msg){$("ph").value=sp0.ph;$("cd").value=sp0.code;$("lms").textContent="طلبك قيد المراجعة. عند موافقة القاعة اضغط «دخول»."}
-  var p=gpn(),ex=!!msg&&msg.indexOf("انتهى اشتراكك")==0,lw=$("lwa");lw.textContent=ex?"🔄 طلب تجديد الاشتراك عبر واتساب":"ليس لديك رمز؟ تواصل مع القاعة";lw.className=ex?"lk sgback":"lk";lw.style.display=ex&&p?"flex":"none";lw.href=p?"https://wa.me/"+p+"?text="+encodeURIComponent(ex?"السلام عليكم، أرغب في تجديد اشتراكي في ZEDAM GYM."+(RNP?"\nرقم هاتفي: "+RNP:""):"السلام عليكم، أريد رمز الدخول إلى تطبيق ZEDAM GYM."):"#";show("st")}
+  var p=gpn(),ex=!!msg&&msg.indexOf("انتهى اشتراكك")==0,lw=$("lwa");lw.textContent=ex?"🔄 طلب تجديد الاشتراك عبر واتساب":"نسيت كلمة السر؟ تواصل مع القاعة";lw.className=ex?"lk sgback":"lk";lw.style.display=ex&&p?"flex":"none";lw.href=p?"https://wa.me/"+p+"?text="+encodeURIComponent(ex?"السلام عليكم، أرغب في تجديد اشتراكي في ZEDAM GYM."+(RNP?"\nرقم هاتفي: "+RNP:""):"السلام عليكم، أريد رمز الدخول إلى تطبيق ZEDAM GYM."):"#";show("st")}
 function login(ph0,cd0,ef){ph0=typeof ph0=="string"?ph0:"";var ph=ph0||normPh($("ph").value);if(ph)RNP=ph;var cd=cd0||String($("cd").value).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).trim(),ok=true,b=$("lgb");
   if(!ph0){if(!ph){setE("ph","أدخل رقماً صحيحاً من 10 أرقام يبدأ بـ 05 أو 06 أو 07");ok=false}else setE("ph","");
-    if(!cd){setE("cd","أدخل الرمز");ok=false}else setE("cd","");
+    if(!cd){setE("cd","أدخل كلمة السر");ok=false}else setE("cd","");
     if(!ok)return;$("lms").textContent="";b.disabled=true;b.textContent="جارٍ الدخول..."}
   var end=ef||function(msg){b.disabled=false;b.textContent="دخول";if(msg)$("lms").textContent=msg};
   var claim=function(){return api("POST","rpc/claim_member",{p_phone:ph,p_code:cd})};
@@ -1148,7 +1149,7 @@ function login(ph0,cd0,ef){ph0=typeof ph0=="string"?ph0:"";var ph=ph0||normPh($(
       if(!r.ok||!r.data){end("تعذر الدخول الآن. أعد المحاولة بعد قليل.");return}
       var d=r.data,t=d.status;
       if(t=="ok"){M={fn:d.first_name,ln:d.last_name,ph:ph};svM();store.s("sbm",{id:d.member_id,sub_end:d.sub_end});store.r("sgp");pushAll().then(function(){return pull()}).then(function(){return fetchBd()}).then(function(){return fetchIntake()}).then(function(){return fetchConf()}).then(function(){store.s("lastph",ph);store.s("lastcd",cd);end();if(curM().bd)showHm();else bdScreen(false)});return}
-      if(t=="expired"){end();lockGuest(ph,cd,d);return}end(t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو الرمز غير صحيح."))})})}
+      if(t=="expired"){end();lockGuest(ph,cd,d);return}end(t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو كلمة السر غير صحيحة."))})})}
 /* ===== دخول المدير: بريد وكلمة مرور حقيقيان ===== */
 /* وضع المدير يبقى طوال جلسة التطبيق فقط؛ عند فتح التطبيق من جديد يبدأ بوضع المتدرب */
 try{if(sessionStorage.getItem("zadm")!="1")store.r("sba")}catch(e){store.r("sba")}
@@ -1341,7 +1342,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="1.5";
+var APP_V="1.7";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -1829,7 +1830,7 @@ function openMe(){if($("mei"))return;var m=curM()||{};
   drawPv();[pv,pk,dl,fi,cf2,am].forEach(function(x){ab.appendChild(x)});w.appendChild(ab);
   var c1=el("div","zg"),a=row("الاسم",((M.ln||"")+" "+(M.fn||"")).trim()||"—"),b2=row("الهاتف",M.ph||"—"),c2=row("الاشتراك","—");
   c1.style.marginTop="12px";b2[1].dir="ltr";[a,b2,c2].forEach(function(x){c1.appendChild(x[0])});w.appendChild(c1);w.appendChild(motSec());
-  var kc0=store.g("lastcd",null);if(kc0&&!ADMIN){var kd=el("div","zg"),k1=el("div","pm","🔑 رمز دخولك (احفظه)"),k2=el("div","",kc0),kb=el("button","qadd","نسخ الرمز");k2.style.cssText="font:800 1.8rem var(--d);letter-spacing:.18em;direction:ltr;margin-top:6px";kb.style.cssText="display:block;margin-top:8px";kb.onclick=function(){try{navigator.clipboard.writeText(kc0).then(function(){toast("تم نسخ الرمز")},function(){toast(kc0)})}catch(e){toast(kc0)}};kd.appendChild(k1);kd.appendChild(k2);kd.appendChild(kb);w.appendChild(kd)}
+  var kc0=store.g("lastcd",null);if(kc0&&!ADMIN){var kd=el("div","zg"),k1=el("div","pm","🔑 كلمة سرك (احفظها)"),k2=el("div","",kc0),kb=el("button","qadd","نسخ الرمز");k2.style.cssText="font:800 1.8rem var(--d);letter-spacing:.18em;direction:ltr;margin-top:6px";kb.style.cssText="display:block;margin-top:8px";kb.onclick=function(){try{navigator.clipboard.writeText(kc0).then(function(){toast("تم نسخ الرمز")},function(){toast(kc0)})}catch(e){toast(kc0)}};kd.appendChild(k1);kd.appendChild(k2);kd.appendChild(kb);w.appendChild(kd)}
   function paint(){var mm=curM()||{},se=mm.sub_end,s2=c2[1];
     if(!se){s2.textContent="غير محدد";s2.style.color="";return}
     var d=Math.round((new Date(se+"T00:00:00")-new Date(td()+"T00:00:00"))/864e5);
@@ -2093,24 +2094,27 @@ function photosUI(){var sl=$("tsl");sl.innerHTML="";PU.forEach(function(u){URL.r
       c.appendChild(im);c.appendChild(cap);if(!p.up&&curM()){var up=el("button","lk","رفع");up.style.fontSize=".8rem";up.onclick=function(){up.textContent="...";pUp(p).then(function(r){PMSG=r=="ok"?"☁️ تم رفع الصورة.":"تعذر الرفع الآن.";photosUI()})};c.appendChild(up)}c.appendChild(x);gr.appendChild(c)});
     box.appendChild(gr);box.appendChild(note)})}
 /* ===== تسجيل المتدرب بنفسه ===== */
-function sgForm(){$("fm").className="hid";$("sgd").className="fm hid";$("sgm").className="fm";$("stp").textContent=giAuto()?(giFreeze()?"سجّل بياناتك لإنشاء حسابك، وتؤكده القاعة لتفعيله":"سجّل بياناتك وادخل التطبيق مباشرة"):"سجّل بياناتك وسيظهر لك رمز دخولك";$("sgx").textContent=sgBtn();$("sgs").textContent=""}
+function sgForm(){$("fm").className="hid";$("sgd").className="fm hid";$("sgm").className="fm";$("stp").textContent=giAuto()?(giFreeze()?"سجّل بياناتك لإنشاء حسابك، وتؤكده القاعة لتفعيله":"سجّل بياناتك وادخل التطبيق مباشرة"):"سجّل بياناتك واختر كلمة سرك";$("sgx").textContent=sgBtn();$("sgs").textContent=""}
 function giAuto(){return GI[4]&&GI[4].auto!==undefined?!!(+GI[4].auto):true}
 function sgBtn(){return giAuto()?"تسجيل ودخول":"إرسال طلب التسجيل"}
+function sgEye(){var e=$("sgc");if(e)e.type=e.type=="password"?"text":"password"}
 function sgSend(){var ln=$("sgl").value.trim(),fn=$("sgn").value.trim(),ph=normPh($("sgp").value),bd=$("sgb").value,b=$("sgx"),m=$("sgs");
   if(ln.length<2||fn.length<2){m.style.color="#ff6b6b";m.textContent="أدخل اللقب والاسم.";return}
   if(!ph){m.style.color="#ff6b6b";m.textContent="أدخل رقماً صحيحاً من 10 أرقام يبدأ بـ 05 أو 06 أو 07";return}
   if(!bd||bd>td()||bd<"1920-01-01"){m.style.color="#ff6b6b";m.textContent="أدخل تاريخ ميلادك كاملاً: اليوم والشهر والسنة (إجباري).";return}
+  var cd=String($("sgc").value).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).trim();
+  if(cd.length<4){m.style.color="#ff6b6b";m.textContent="اكتب كلمة سر من 4 أحرف أو أرقام على الأقل.";return}
   var inst=giAuto();m.textContent="";b.disabled=true;b.textContent=inst?"جارٍ التسجيل...":"جارٍ الإرسال...";
   var end=function(t,ok){b.disabled=false;b.textContent=sgBtn();m.style.color=ok?"#1e8e5a":"#ff6b6b";m.textContent=t};
   var off=function(){GI[4]=Object.assign({},GI[4]||{},{auto:0});store.s("ggi",GI);b.disabled=false;sgSend()};
-  var cd=code6(),call=function(){return api("POST","rpc/"+(inst?"signup_instant":"request_signup"),{p_last:ln,p_first:fn,p_phone:ph,p_birth:bd||null,p_code:cd})};
+  var call=function(){return api("POST","rpc/"+(inst?"signup_instant":"request_signup"),{p_last:ln,p_first:fn,p_phone:ph,p_birth:bd||null,p_code:cd})};
   (sg("sbs")?Promise.resolve(sg("sbs")):anon()).then(function(s){
     if(!s){end("تعذر الاتصال بالخادم. أعد المحاولة.");return}
     return call().then(function(r){if(r.status==401){store.r("sbs");return anon().then(function(s2){return s2?call():r})}return r}).then(function(r){
       if(!r.ok){if(inst&&r.status==404){off();return}end("تعذر الإرسال الآن. أعد المحاولة بعد قليل.");return}
       var t=r.data;
       if(t=="ok"){
-        if(inst){store.s("newcode",cd);b.textContent="جارٍ فتح حسابك...";login(ph,cd,function(msg){b.disabled=false;b.textContent=sgBtn();if(msg){m.style.color="#ff6b6b";m.textContent=msg}else m.textContent=""})}
+        if(inst){b.textContent="جارٍ فتح حسابك...";login(ph,cd,function(msg){b.disabled=false;b.textContent=sgBtn();if(msg){m.style.color="#ff6b6b";m.textContent=msg}else m.textContent=""})}
         else{end("",true);sgDone(ln,fn,ph,bd,cd)}}
       else if(t=="closed"&&inst)off();
       else if(t=="exists")end("هذا الرقم مسجّل مسبقاً. ادخل برقمك والرمز، أو تواصل مع القاعة.");
@@ -2118,7 +2122,7 @@ function sgSend(){var ln=$("sgl").value.trim(),fn=$("sgn").value.trim(),ph=normP
 
 function sgDone(ln,fn,ph,bd,cd){store.s("sgp",{ph:ph,code:cd});
   var d=$("sgd");d.innerHTML="";
-  var t=el("div","","✅ تم تسجيل طلبك"),box=el("div"),lb=el("div","pm","رمز دخولك (احفظه)"),bg=el("div","",cd),nt=el("div","pm","لن يعمل الرمز إلا بعد موافقة القاعة على طلبك. أرسل طلبك الآن إلى القاعة بالزر التالي."),back=el("button","lk","العودة إلى شاشة الدخول");
+  var t=el("div","","✅ تم تسجيل طلبك"),box=el("div"),lb=el("div","pm","كلمة سرك (احفظها)"),bg=el("div","",cd),nt=el("div","pm","لن يعمل الرمز إلا بعد موافقة القاعة على طلبك. أرسل طلبك الآن إلى القاعة بالزر التالي."),back=el("button","lk","العودة إلى شاشة الدخول");
   t.style.cssText="font:800 1.3rem var(--d);text-align:center;margin-bottom:10px";
   box.style.cssText="padding:14px;border:2px dashed var(--am);border-radius:14px;text-align:center";
   bg.style.cssText="font:800 2.8rem var(--d);letter-spacing:.18em;direction:ltr;margin:6px 0";nt.style.cssText="margin-top:12px;text-align:center";
