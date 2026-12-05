@@ -338,6 +338,26 @@ body.kb .dbl{display:none}
 .cts i{flex:none;position:relative;width:52px;height:30px;border-radius:99px;background:#263A55;transition:.2s}
 .cts i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .cts.on i{background:linear-gradient(90deg,#008CFF,#00CFFF)}.cts.on i:after{inset-inline-start:25px}
+.ah{margin:6px 0 4px}
+.asr{position:relative;margin:0 0 12px}
+.asr input{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);padding:0 48px 0 16px;font:600 1rem var(--b);-webkit-appearance:none;appearance:none}
+.asr input:focus{outline:none;border-color:var(--am)}
+.asr>svg{position:absolute;right:16px;top:16px;width:22px;height:22px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#qsr{position:absolute;inset-inline:0;top:60px;z-index:20;background:var(--sf);border:1.5px solid var(--ln);border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.45);overflow:hidden}
+#qsr.hid{display:none}
+#qsr button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--ink);font:700 1rem var(--b);text-align:right}
+#qsr button:last-child{border-bottom:0}#qsr small{font-weight:600;font-size:.8rem}
+.aqr{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:18px;background:var(--am);color:#fff;font:800 1.1rem var(--d);box-shadow:0 10px 24px -12px var(--am)}
+.aqr svg,.aci svg,.aout svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ast{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.ast:empty{display:none}
+.ast button{display:grid;gap:2px;justify-items:center;align-content:center;min-height:64px;padding:10px 4px;border:1.5px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--ink)}
+.ast b{font:800 1.35rem/1.1 var(--d)}.ast span{font:600 .68rem/1.3 var(--b);color:var(--mut);text-align:center}
+.agr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aci{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;border:1.5px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--ink);font:700 .95rem var(--b)}
+.aci svg{color:var(--amd)}.aci:active,.ast button:active{background:rgba(225,29,29,.12)}
+.aci b{position:absolute;top:8px;inset-inline-start:10px;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:var(--am);color:#fff;font:800 .8rem/24px var(--d);text-align:center}
+.aout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:14px 0 0;border:1.5px dashed var(--ln);border-radius:16px;background:none;color:var(--mut);font:700 .95rem var(--b)}
+.ahv{text-align:center}
 #sgm .fd>div:empty{display:none}
 .hlp{color:#9a9a9a;font:500 .85rem/1.6 var(--b);margin-top:8px}
 .sgb2{display:block;text-align:center;margin:20px auto 0;padding:10px 0;color:#bdbdbd;font:600 .98rem var(--b);cursor:pointer;text-decoration:none}.sgb2 b{color:var(--amd);font-weight:800}
@@ -376,13 +396,21 @@ body.kb .dbl{display:none}
 </div>
 <div id="hm" class="hid hm">
   <div class="bn"><img id="lg3" alt="" width="58" height="58" onclick="tapLogo()"><div><b>WELCOME TO ZEDAM GYM</b><small>أهلاً بك في قاعتك</small></div><button id="gb" class="gb" onclick="gsOpen()" aria-label="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-  <div class="gr" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="flex:1;min-width:0"><h2 id="hn"></h2><div class="pn" id="hp"></div><button class="lk" id="lgo" onclick="logout()">تسجيل الخروج</button><button class="lk hid" id="adm" style="display:block" onclick="adminOff()">وضع المدير مفعّل · اضغط للخروج</button><div class="pm" id="ver" style="display:none;font-size:.85rem;margin-top:6px"></div></div><button id="av" class="avb" onclick="openMe()" aria-label="صورتي الشخصية"></button></div>
+  <div class="gr" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="flex:1;min-width:0"><h2 id="hn"></h2><div class="pn" id="hp"></div><button class="lk" id="lgo" onclick="logout()">تسجيل الخروج</button><button class="lk hid" id="adm" style="display:block" onclick="adminOff()">وضع المدير مفعّل · اضغط للخروج</button></div><button id="av" class="avb" onclick="openMe()" aria-label="صورتي الشخصية"></button></div>
   <button id="rqb" class="hid" onclick="memList()" style="display:block;width:100%;margin-top:12px;min-height:52px;border-radius:14px;border:0;background:var(--am);color:#fff;font:800 1rem var(--b)"></button>
-  <button class="tk hid" id="psb" onclick="openPush()">🔔 الرسائل المجدولة</button>
-  <button class="tk hid" id="dsb" style="margin-top:12px" onclick="dashOpen()">📊 لوحة اليوم</button>
-  <button class="tk hid" id="hub" style="margin-top:12px" onclick="hubOpen()">🏢 إدارة القاعة</button>
-  <button class="tk hid" id="adb" style="margin-top:12px" onclick="memList()">👥 المتدربون</button>
-  <button class="tk hid" id="sqb" style="margin-top:12px" onclick="qrScan()">📷 مسح كود متدرب</button>
+  <div id="ahub" class="ah hid">
+    <div class="asr"><input id="qsq" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن متدرب بالاسم أو الهاتف" aria-label="بحث سريع عن متدرب" oninput="clearTimeout(QST);QST=setTimeout(qsRun,180)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><div id="qsr" class="hid" role="listbox"></div></div>
+    <button class="aqr" type="button" onclick="qrScan()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>مسح كود متدرب</span></button>
+    <div class="ast" id="ast" aria-live="polite"></div>
+    <div class="agr">
+      <button class="aci" type="button" onclick="memList()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>المتدربون</span><b id="ahmb" class="hid"></b></button>
+      <button class="aci" type="button" onclick="dashOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg><span>لوحة اليوم</span></button>
+      <button class="aci" type="button" onclick="hubOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><span>إدارة القاعة</span></button>
+      <button class="aci" type="button" onclick="openPush()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الرسائل المجدولة</span></button>
+    </div>
+    <button class="aout" type="button" onclick="adExit(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج من وضع المدير</span></button>
+    <div class="pm ahv" id="ver" style="display:none;font-size:.8rem;margin-top:10px"></div>
+  </div>
   <div id="mot"></div>
   <button id="pnb" class="hid" onclick="pnClick()" style="display:block;width:100%;margin-top:10px;min-height:48px;border-radius:14px;border:1.5px solid var(--am);background:transparent;color:var(--amd);font:700 1rem var(--b)">🔔 فعّل الإشعارات لتصلك رسائل القاعة</button>
   <button class="nx go" onclick="EDIT=false;home()">اختيار برنامج تدريبي</button>
@@ -623,7 +651,7 @@ function showHm(){SPL=false;annApply();
   $("hn").textContent=M.fn?"مرحباً، "+M.fn+" "+M.ln:"مرحباً بالمدير";$("hp").textContent=M.ph||"";
   $("an").innerHTML=ANN.length?ANN.map(function(x){return'<div class="ai">'+esc(x)+'</div>'}).join(""):'<div class="ai mt">لا توجد إعلانات حالياً</div>';
   var p=gpn();$("cc").href=p?wa("شكوى: "):"#";$("ci").href=p?wa("استفسار: "):"#";$("cp").href=p?"tel:+"+p:"#";$("cwa").href=p?"https://wa.me/"+p:"#";$("cwa").style.display=p?"flex":"none";
-  $("cpn").textContent=GYM_PHONE||"غير مضاف بعد";$("adm").className=ADMIN?"lk":"lk hid";$("anb").className=ADMIN?"qadd":"qadd hid";$("adb").className=ADMIN?"tk":"tk hid";$("sqb").className=ADMIN?"tk":"tk hid";$("ver").style.display=ADMIN?"block":"none";if(ADMIN)verPaint();$("psb").className=ADMIN?"tk":"tk hid";$("dsb").className=ADMIN?"tk":"tk hid";$("hub").className=ADMIN?"tk":"tk hid";$("qri").className=ADMIN?"soi qr":"soi qr hid";$("lgo").className=M.ph?"lk":"lk hid";$("lgo2").style.display=M.ph?"block":"none";mot();pnPaint();pushSync();if(ADMIN){reqBadge();reqPoll()}$("mib").style.display=M.ph?"block":"none";avPaint();if(M.ph&&!store.g("avatar",null)&&!window.AVF){window.AVF=1;avFetch()}$("nt").textContent="";if($("nt2"))$("nt2").textContent="";gsClose();qrClose();sbPaint();hrPaint();lnkPaint();prPaint();mpPaint();if(!window.HF||Date.now()-window.HF>60000){window.HF=Date.now();hrFetch()}
+  $("cpn").textContent=GYM_PHONE||"غير مضاف بعد";$("adm").className="lk hid";$("anb").className=ADMIN?"qadd":"qadd hid";$("ahub").className=ADMIN?"ah":"ah hid";$("ver").style.display=ADMIN?"block":"none";if(ADMIN){verPaint();adStats()}$("qri").className=ADMIN?"soi qr":"soi qr hid";$("lgo").className=M.ph?"lk":"lk hid";$("lgo2").style.display=M.ph?"block":"none";mot();pnPaint();pushSync();if(ADMIN){reqBadge();reqPoll()}$("mib").style.display=M.ph?"block":"none";avPaint();if(M.ph&&!store.g("avatar",null)&&!window.AVF){window.AVF=1;avFetch()}$("nt").textContent="";if($("nt2"))$("nt2").textContent="";gsClose();qrClose();sbPaint();hrPaint();lnkPaint();prPaint();mpPaint();if(!window.HF||Date.now()-window.HF>60000){window.HF=Date.now();hrFetch()}
   if(!ADMIN&&M.ph&&curM()){if(lockState())lockOpen();if(curM().cr===undefined||curM().itk===undefined||curM().cf===undefined)profSync();else if(curM().itk===0)itkOpen();else if(curM().cf===false||curM().cf=="gone")frozenOpen()}show("hm");annFetch(paintAnn)}
 function ldM(){M=store.g("member",{})}
 function svM(){store.s("member",M)}
@@ -1356,7 +1384,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="2.4";
+var APP_V="2.5";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -1947,6 +1975,18 @@ function openAnnEdit(){if($("ane"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);
   aapi("GET",ANQ).then(function(r){if(!r.ok||!Array.isArray(r.data)){top.style.color="#ff6b6b";top.textContent=annErr(r);return}L=annSortL(r.data);sync();render()})}
 function gsOpen(){$("gs").className="gs"}
+var QST=null;
+function adExit(b){var s=b.querySelector("span");if(b.dataset.c){adminOff();return}b.dataset.c="1";s.textContent="اضغط مرة أخرى لتأكيد الخروج";b.style.color="var(--amd)";setTimeout(function(){b.dataset.c="";s.textContent="خروج من وضع المدير";b.style.color=""},3000)}
+/* أرقام اليوم في قائمة المدير (تُحدَّث كل دقيقة على الأكثر) */
+function adStats(force){if(!ADMIN)return;if(!force&&window.ASF&&Date.now()-window.ASF<60000)return;window.ASF=Date.now();
+  Promise.all([memAll(),aapi("GET","session_log?select=member_id&d=eq."+td())]).then(function(R){var box=$("ast");if(!box||!R[0].ok)return;var ms=R[0].data||[];MEMS=ms;var t0=td(),act=ms.filter(function(m){return m.active&&m.sub_end}),td0=act.filter(function(m){return m.sub_end==t0}),wk=act.filter(function(m){var d=sbDays(m.sub_end);return d>=1&&d<=7}),pd=ms.filter(function(m){return m.confirmed===false}),att=R[1].ok&&Array.isArray(R[1].data)?R[1].data.length:"—";
+    box.innerHTML="";[["حاضرون اليوم",att,"#1e8e5a"],["ينتهي اليوم",td0.length,td0.length?"#ff5a5a":""],["هذا الأسبوع",wk.length,wk.length?"#f5a623":""],["بانتظار التأكيد",pd.length,pd.length?"#f5a623":""]].forEach(function(s){var b=el("button"),n=el("b","",String(s[1])),l=el("span","",s[0]);if(s[2])n.style.color=s[2];b.type="button";b.onclick=dashOpen;b.appendChild(n);b.appendChild(l);box.appendChild(b)})})}
+/* بحث سريع عن متدرب من القائمة الرئيسية */
+function qsRun(){var inp=$("qsq"),res=$("qsr");if(!inp||!res)return;var q=inp.value.trim().toLowerCase().replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632});if(!q){res.className="hid";res.innerHTML="";return}
+  var go=function(){var L=(window.MEMS||[]).filter(function(m){return((m.first_name||"")+" "+(m.last_name||"")+" "+(m.phone||"")).toLowerCase().indexOf(q)>=0}).slice(0,6);res.innerHTML="";if(!L.length){var e=el("div","pm","لا نتائج.");e.style.padding="14px";res.appendChild(e)}
+    L.forEach(function(m){var b=el("button"),s=mst(m),sm=el("small","",s[0]);sm.style.color=s[1];b.type="button";b.appendChild(el("span","",(m.last_name||"")+" "+(m.first_name||"")));b.appendChild(sm);b.onclick=function(){res.className="hid";inp.value="";MTAB="d";mdet(m)};res.appendChild(b)});res.className=""};
+  if(window.MEMS&&MEMS.length)go();else memAll().then(function(r){if(r.ok)MEMS=r.data||[];go()})}
+document.addEventListener("click",function(e){var r=$("qsr");if(r&&!r.classList.contains("hid")&&!(e.target.closest&&e.target.closest(".asr")))r.className="hid"});
 function gsClose(){var g=$("gs");if(g)g.className="gs hid"}
 function thApply(d,keep){var r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");if(keep){try{localStorage.setItem("zg_theme",d?"dark":"light")}catch(e){}}
   var c=(getComputedStyle(r).getPropertyValue("--hd")||"").trim()||(d?"#0b0b0b":"#ffffff"),mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",c);
@@ -2038,8 +2078,8 @@ document.addEventListener("click",function(e){var t=e.target;if(t&&t.classList&&
 var RQN=-1,RQT=null;
 function ntBeep(){try{var A=window.AudioContext||window.webkitAudioContext;RT.ac=RT.ac||new A();var c=RT.ac,i;for(i=0;i<2;i++){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.2;o.start(c.currentTime+i*.3);o.stop(c.currentTime+i*.3+.18)}}catch(e){}}
 function reqBadge(){if(!ADMIN)return;
-  aapi("GET","signup_requests?select=id").then(function(r){if(!r.ok||!Array.isArray(r.data))return;var n=r.data.length,b=$("adb"),bn=$("rqb");
-    b.textContent=n?"👥 المتدربون · 🔴 "+n:"👥 المتدربون";
+  aapi("GET","signup_requests?select=id").then(function(r){if(!r.ok||!Array.isArray(r.data))return;var n=r.data.length,b=$("ahmb"),bn=$("rqb");
+    b.textContent=n||"";b.className=n?"":"hid";
     bn.className=n?"":"hid";bn.textContent=n?"🔔 "+(n==1?"طلب تسجيل جديد":n+" طلبات تسجيل جديدة")+" · اضغط للمراجعة":"";
     if(RQN>=0&&n>RQN){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}ntBeep();if(!$("mem").classList.contains("hid"))rqList()}
     RQN=n})}
