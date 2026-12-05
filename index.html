@@ -338,6 +338,9 @@ body.kb .dbl{display:none}
 .cts i{flex:none;position:relative;width:52px;height:30px;border-radius:99px;background:#263A55;transition:.2s}
 .cts i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .cts.on i{background:linear-gradient(90deg,#008CFF,#00CFFF)}.cts.on i:after{inset-inline-start:25px}
+#sgm .fd>div:empty{display:none}
+.hlp{color:#9a9a9a;font:500 .85rem/1.6 var(--b);margin-top:8px}
+.sgb2{display:block;text-align:center;margin:20px auto 0;padding:10px 0;color:#bdbdbd;font:600 .98rem var(--b);cursor:pointer;text-decoration:none}.sgb2 b{color:var(--amd);font-weight:800}
 .pgc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.pgc button{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--ln);background:var(--sf);color:var(--ink);font:800 .95rem var(--b);cursor:pointer;transition:.18s}.pgc button.on{border-color:#00CFFF;background:linear-gradient(180deg,#0b3f7a,var(--sf));color:#fff;box-shadow:0 0 14px rgba(0,140,255,.45)}
 @media (min-width:760px){.spl{display:none}.spw{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.spw.t0 .spb,.spw.t1 .spa{display:block}}
 </style>
@@ -363,12 +366,12 @@ body.kb .dbl{display:none}
   <div class="fm hid" id="sgm">
     <div class="fd"><label for="sgl">اللقب</label><input id="sgl" type="text" autocomplete="family-name" maxlength="40"></div>
     <div class="fd"><label for="sgn">الاسم</label><input id="sgn" type="text" autocomplete="given-name" maxlength="40"></div>
-    <div class="fd"><label for="sgb">تاريخ الميلاد</label><input id="sgb" type="text" dir="ltr" style="text-align:right"></div>
+    <div class="fd"><label for="sgb">تاريخ الميلاد</label><input id="sgb" type="text" dir="ltr" style="text-align:right" data-ph="يوم / شهر / سنة"></div>
     <div class="fd"><label for="sgp">رقم الهاتف</label><input id="sgp" type="tel" inputmode="tel" dir="ltr" style="text-align:right" autocomplete="tel" maxlength="16"></div>
-    <div class="fd"><label for="sgc">كلمة السر</label><input id="sgc" type="password" inputmode="numeric" dir="ltr" style="text-align:right" autocomplete="new-password" maxlength="6" placeholder="اختر 6 أرقام تتذكرها"><a class="lk" role="button" tabindex="0" onclick="sgEye()" onmousedown="event.preventDefault()" style="display:inline-block;margin-top:6px">👁 إظهار / إخفاء</a><div class="m" style="margin-top:4px">6 أرقام تختارها بنفسك، ستدخل بها مع رقم هاتفك في كل مرة.</div></div>
+    <div class="fd"><label for="sgc">كلمة السر</label><div class="pw"><input id="sgc" type="text" inputmode="numeric" dir="ltr" style="text-align:right;padding:0 84px 0 26px" autocomplete="new-password" maxlength="6" placeholder="• • • • • •"><button type="button" class="eye" id="seye" onclick="sgEye()" onmousedown="event.preventDefault()" aria-label="إخفاء كلمة السر"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="hlp">اختر 6 أرقام تتذكرها؛ ستدخل بها مع رقم هاتفك.</div></div>
     <button class="nx" id="sgx" onclick="sgSend()">إرسال طلب التسجيل</button>
     <div class="m" id="sgs" style="margin-top:10px;text-align:center;color:#ff6b6b"></div>
-    <a class="lk sgback" role="button" tabindex="0" onclick="stForm()">لدي رمز العودة للدخول</a>
+    <a class="sgb2" role="button" tabindex="0" onclick="stForm()">لديّ حساب؟ <b>تسجيل الدخول</b></a>
   </div>
 </div>
 <div id="hm" class="hid hm">
@@ -585,7 +588,7 @@ function bdParse(raw){raw=bdDig(raw).trim();var y,m,d;
   if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1))return"";var t2=new Date(y,m-1,d);if(t2.getFullYear()!=y||t2.getMonth()!=m-1||t2.getDate()!=d)return"";
   return y+"-"+("0"+m).slice(-2)+"-"+("0"+d).slice(-2)}
 function bdTxt(inp){var pv=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value"),hint=null,last="";
-  inp.type="text";inp.inputMode="numeric";inp.dir="ltr";inp.placeholder="";inp.maxLength=12;inp.autocomplete="off";inp.required=false;
+  inp.type="text";inp.inputMode="numeric";inp.dir="ltr";inp.placeholder=inp.getAttribute("data-ph")||"";inp.maxLength=12;inp.autocomplete="off";inp.required=false;
   if(!inp.getAttribute("aria-label")&&!(inp.labels&&inp.labels.length))inp.setAttribute("aria-label","التاريخ: اليوم والشهر والسنة");
   function hup(fin){if(!inp.parentNode)return;if(!hint){hint=document.createElement("div");hint.setAttribute("aria-live","polite");hint.style.cssText="font:600 .85rem var(--b);margin-top:4px;min-height:1.2em";inp.parentNode.insertBefore(hint,inp.nextSibling)}
     var r=pv.get.call(inp),iso=bdParse(r);if(!r){hint.textContent="";return}
@@ -1353,7 +1356,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="2.3";
+var APP_V="2.4";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -2110,7 +2113,7 @@ function giAuto(){return GI[4]&&GI[4].auto!==undefined?!!(+GI[4].auto):true}
 function sgBtn(){return giAuto()?"تسجيل ودخول":"إرسال طلب التسجيل"}
 /* تبديل نوع الحقل (إظهار/إخفاء) مع الحفاظ على مكان المؤشر؛ كان المتصفح يرجعه لبداية الحقل فلا يعمل زر المسح */
 function swType(e,t){var s=e.selectionStart,n=e.selectionEnd,f=document.activeElement===e,L=e.value.length;e.type=t;try{if(f)e.focus();e.setSelectionRange(s==null?L:s,n==null?L:n)}catch(x){}}
-function sgEye(){var e=$("sgc");if(e)swType(e,e.type=="password"?"text":"password")}
+function sgEye(){var e=$("sgc"),b=$("seye");if(!e)return;var hd=e.type=="password";swType(e,hd?"text":"password");if(b){b.innerHTML=hd?EYE_ON:EYE_OFF;b.setAttribute("aria-label",hd?"إخفاء كلمة السر":"إظهار كلمة السر")}}
 function sgSend(){var ln=$("sgl").value.trim(),fn=$("sgn").value.trim(),ph=normPh($("sgp").value),bd=$("sgb").value,b=$("sgx"),m=$("sgs");
   if(ln.length<2||fn.length<2){m.style.color="#ff6b6b";m.textContent="أدخل اللقب والاسم.";return}
   if(!ph){m.style.color="#ff6b6b";m.textContent="أدخل رقماً صحيحاً من 10 أرقام يبدأ بـ 05 أو 06 أو 07";return}
