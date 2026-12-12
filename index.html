@@ -1166,9 +1166,9 @@ function pull(){var m=curM();if(!m)return Promise.resolve();
 function syncNow(){var m=curM();if(!m||!navigator.onLine)return;
   api("GET","members?select=id,first_name,last_name,sub_end,active,birth_date&id=eq."+m.id).then(function(r){
     if(r.status==0)return;
-    if(r.status==401||r.status==403)return;
+    if(r.status==401||r.status==403){reclaim(function(){});return}
     var x=r.ok&&Array.isArray(r.data)?r.data[0]:null;
-    if(!x)return;
+    if(!x){reclaim(function(){});return}
     if(!x.active||(x.sub_end&&x.sub_end<td())){var mm=curM()||{id:m.id};mm.sub_end=x.sub_end;mm.act=x.active;store.s("sbm",mm);if(lockState())lockOpen();else lockOut("انتهى اشتراكك. تواصل مع القاعة لتجديده.");return}
     store.s("sbm",{id:m.id,sub_end:x.sub_end,bd:x.birth_date||null});M.fn=x.first_name;M.ln=x.last_name;svM();
     flush().then(function(){if(!store.g("sbq",[]).length)return pull()})})}
@@ -1191,7 +1191,7 @@ function login(ph0,cd0,ef){ph0=typeof ph0=="string"?ph0:"";var ph=ph0||normPh($(
       if(!r.ok||!r.data){end("تعذر الدخول الآن. أعد المحاولة بعد قليل.");return}
       var d=r.data,t=d.status;
       if(t=="ok"){M={fn:d.first_name,ln:d.last_name,ph:ph};svM();store.s("sbm",{id:d.member_id,sub_end:d.sub_end});store.r("sgp");pushAll().then(function(){return pull()}).then(function(){return fetchBd()}).then(function(){return fetchIntake()}).then(function(){return fetchConf()}).then(function(){store.s("lastph",ph);store.s("lastcd",cd);end();if(curM().bd)showHm();else bdScreen(false)});return}
-      if(t=="expired"){end();lockGuest(ph,cd,d);return}end(t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو كلمة السر غير صحيحة."))})})}
+      if(t=="expired"){end();if(!(ef&&ef.silent))lockGuest(ph,cd,d);return}end(t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو كلمة السر غير صحيحة."))})})}
 /* ===== دخول المدير: بريد وكلمة مرور حقيقيان ===== */
 /* وضع المدير يبقى طوال جلسة التطبيق فقط؛ عند فتح التطبيق من جديد يبدأ بوضع المتدرب */
 try{if(sessionStorage.getItem("zadm")!="1")store.r("sba")}catch(e){store.r("sba")}
@@ -1384,7 +1384,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="2.5";
+var APP_V="2.6";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -1811,6 +1811,8 @@ function lockGuest(ph,cd,d){if($("lkg"))return;d=d||{};var o=el("div"),w=el("div
   var qc=el("div"),qt=el("div","","📱 رمز اشتراكك"),qv=document.createElement("canvas"),qn=el("div","pm","أرِ هذا الرمز للمدرّب ليجدّد اشتراكك بسرعة.");qc.style.cssText="margin:22px auto 0;padding:16px;max-width:300px;border:2px dashed var(--am);border-radius:18px";qt.style.cssText="font:800 1.1rem var(--d);margin-bottom:10px";qv.style.cssText="width:220px;height:220px;max-width:100%;background:#fff;border-radius:12px;image-rendering:pixelated";try{zgQRdraw(qv,d.member_id?"ZG1:"+d.member_id:"ZG1P:"+ph,440)}catch(e){}qn.style.cssText="margin-top:10px;font-size:.9rem";qc.appendChild(qt);qc.appendChild(qv);qc.appendChild(qn);w.appendChild(qc);
   o.appendChild(w);document.body.appendChild(o)}
 function lockState(){var m=curM();if(ADMIN||!M.ph||!m)return"";if(m.act===false)return"off";if(m.sub_end&&m.sub_end<td())return"exp";return""}
+/* إذا لم يعد هذا الهاتف يرى صفّه في الخادم (تغيّرت جلسة الدخول المجهولة أو دخل المتدرب من هاتف آخر) نعيد ربطه بالهاتف والرمز المحفوظين */
+function reclaim(cb,man){var ph=store.g("lastph",""),cd=store.g("lastcd","");if(!ph||!cd||(!man&&window.RCA)){cb(false);return}window.RCA=1;var f=function(msg){cb(!msg&&!!curM()&&!lockState())};f.silent=true;login(ph,cd,f)}
 function lockOpen(){if($("lkx"))return;var o=el("div"),w=el("div"),ic=el("div","","🔒"),t=el("div"),p=el("div","pm"),st=el("div","vn"),tm=null;
   o.id="lkx";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","الاشتراك منتهٍ");o.style.cssText="position:fixed;inset:0;z-index:99992;background:var(--bg);overflow:auto";
   w.style.cssText="max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center";
@@ -1820,8 +1822,10 @@ function lockOpen(){if($("lkx"))return;var o=el("div"),w=el("div"),ic=el("div","
   function stop(){clearInterval(tm);document.removeEventListener("visibilitychange",vis)}
   function check(man){if(!document.body.contains(o)){stop();return}var m=curM();if(!m||!m.id)return;
     api("GET","members?select=sub_end,active&id=eq."+m.id).then(function(r){
+      var rc=function(){reclaim(function(ok){if(ok){stop();o.remove();toast("✅ تم تجديد اشتراكك، أهلاً بك");return}if(man)stMsg(st,false,"تعذر ربط حسابك بهذا الهاتف. سجّل الخروج ثم ادخل برقم هاتفك وكلمة سرك.")},man)};
+      if(r.status==401||r.status==403){rc();return}
       if(!r.ok||!Array.isArray(r.data)){if(man)stMsg(st,false,r.status==0?"لا يوجد اتصال بالإنترنت.":"تعذر التحقق الآن.");return}
-      var x=r.data[0];if(!x){if(man)stMsg(st,false,"الحساب غير موجود.");return}var mm=curM();mm.sub_end=x.sub_end;mm.act=x.active;store.s("sbm",mm);
+      var x=r.data[0];if(!x){rc();return}var mm=curM();mm.sub_end=x.sub_end;mm.act=x.active;store.s("sbm",mm);
       if(lockState()){paint();if(man)stMsg(st,false,"لم يُجدَّد الاشتراك بعد.");return}
       stop();o.remove();toast("✅ تم تجديد اشتراكك، أهلاً بك");showHm()}).catch(function(){})}
   function vis(){if(!document.hidden)check(false)}
