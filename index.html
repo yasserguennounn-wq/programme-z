@@ -345,7 +345,7 @@ body.kb .dbl{display:none}
 .mrw{margin:0 0 10px;padding:12px;border:1.5px solid var(--ln);border-radius:16px;background:var(--sf)}
 .mtop{display:flex;align-items:center;gap:10px}.mtop input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:var(--am)}
 .mmain{flex:1;min-width:0;cursor:pointer}.mr1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mnm{font:800 1rem var(--b);color:var(--ink)}.mdl{flex:none;padding:2px 10px;border-radius:99px;font:800 .78rem var(--b);border:1.5px solid currentColor}
+.mnm{font:800 1rem var(--b);color:var(--ink)}.mdc{flex:none;padding:2px 10px;border-radius:99px;font:800 .78rem var(--b);border:1.5px solid currentColor}
 .mr3{margin-top:4px;color:var(--mut);font:600 .8rem/1.8 var(--b)}.mbg{display:inline-block;margin-inline-start:6px;padding:0 8px;border-radius:99px;font:700 .72rem/1.7 var(--b);border:1px solid currentColor}
 .mact{display:flex;gap:8px;margin-top:10px}.mact>*{flex:1;display:grid;place-items:center;min-height:40px;padding:0 6px;border-radius:12px;border:1.5px solid var(--ln);background:none;color:var(--ink);font:700 .85rem var(--b);text-decoration:none}
 .abd{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border:1.5px solid #f5a623;border-radius:14px;background:rgba(245,166,35,.1);color:var(--ink);font:700 .95rem var(--b);text-align:right}.abd.hid{display:none}
@@ -1306,7 +1306,7 @@ function mlr(){var q=$("msq").value.trim().toLowerCase().replace(/[\u0660-\u0669
   L.forEach(function(m){var s=mst(m),dl=m.sub_end?sbDays(m.sub_end):null,dd=mdl(m),row=el("div","mrw"),top=el("div","mtop"),mn=el("div","mmain"),r1=el("div","mr1"),r3=el("div","mr3"),ac=el("div","mact"),bits=[];
     mn.setAttribute("role","button");mn.tabIndex=0;mn.onclick=function(){MTAB="d";mdet(m)};mn.onkeydown=function(e){if(e.key=="Enter")mn.onclick()};
     r1.appendChild(el("span","mnm",m.last_name+" "+m.first_name+(m.birth_date?" ("+age(m.birth_date)+" سنة)":"")));
-    if(dd){var ch=el("span","mdl",dd[0]);ch.style.color=dd[1];r1.appendChild(ch)}
+    if(dd){var ch=el("span","mdc",dd[0]);ch.style.color=dd[1];r1.appendChild(ch)}
     var sm=el("small","",s[0]);sm.style.color=s[1];sm.style.fontWeight="700";mn.appendChild(r1);mn.appendChild(sm);
     if(MATT){var l=lastAtt(m);bits.push(l===null?"لا حضور مسجّل":l==0?"حضر اليوم":"آخر حضور منذ "+dtxt(l));bits.push("حضور 30 يوماً: "+(SC30[m.id]||0))}
     r3.textContent=bits.join(" · ");
@@ -1473,7 +1473,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="2.7";
+var APP_V="2.8";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
