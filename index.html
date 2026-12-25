@@ -663,7 +663,7 @@ function showHm(){SPL=false;annApply();
   $("hn").textContent=M.fn?"مرحباً، "+M.fn+" "+M.ln:"مرحباً بالمدير";$("hp").textContent=M.ph||"";
   $("an").innerHTML=ANN.length?ANN.map(function(x){return'<div class="ai">'+esc(x)+'</div>'}).join(""):'<div class="ai mt">لا توجد إعلانات حالياً</div>';
   var p=gpn();$("cc").href=p?wa("شكوى: "):"#";$("ci").href=p?wa("استفسار: "):"#";$("cp").href=p?"tel:+"+p:"#";$("cwa").href=p?"https://wa.me/"+p:"#";$("cwa").style.display=p?"flex":"none";
-  $("cpn").textContent=GYM_PHONE||"غير مضاف بعد";$("adm").className="lk hid";$("anb").className=ADMIN?"qadd":"qadd hid";$("ahub").className=ADMIN?"ah":"ah hid";$("ver").style.display=ADMIN?"block":"none";if(ADMIN){verPaint();adStats()}$("qri").className=ADMIN?"soi qr":"soi qr hid";$("lgo").className=M.ph?"lk":"lk hid";$("lgo2").style.display=M.ph?"block":"none";mot();pnPaint();pushSync();if(ADMIN){reqBadge();reqPoll()}$("mib").style.display=M.ph?"block":"none";avPaint();if(M.ph&&!store.g("avatar",null)&&!window.AVF){window.AVF=1;avFetch()}$("nt").textContent="";if($("nt2"))$("nt2").textContent="";gsClose();qrClose();sbPaint();hrPaint();lnkPaint();prPaint();mpPaint();if(!window.HF||Date.now()-window.HF>60000){window.HF=Date.now();hrFetch()}
+  $("cpn").textContent=GYM_PHONE||"غير مضاف بعد";$("adm").className="lk hid";$("anb").className=ADMIN?"qadd":"qadd hid";$("ahub").className=ADMIN?"ah":"ah hid";$("ver").style.display=ADMIN?"block":"none";if(ADMIN){admTouch();verPaint();adStats()}$("qri").className=ADMIN?"soi qr":"soi qr hid";$("lgo").className=M.ph?"lk":"lk hid";$("lgo2").style.display=M.ph?"block":"none";mot();pnPaint();pushSync();if(ADMIN){reqBadge();reqPoll()}$("mib").style.display=M.ph?"block":"none";avPaint();if(M.ph&&!store.g("avatar",null)&&!window.AVF){window.AVF=1;avFetch()}$("nt").textContent="";if($("nt2"))$("nt2").textContent="";gsClose();qrClose();sbPaint();hrPaint();lnkPaint();prPaint();mpPaint();if(!window.HF||Date.now()-window.HF>60000){window.HF=Date.now();hrFetch()}
   if(!ADMIN&&M.ph&&curM()){if(lockState())lockOpen();if(curM().cr===undefined||curM().itk===undefined||curM().cf===undefined)profSync();else if(curM().itk===0)itkOpen();else if(curM().cf===false||curM().cf=="gone")frozenOpen()}show("hm");annFetch(paintAnn)}
 function ldM(){M=store.g("member",{})}
 function svM(){store.s("member",M)}
@@ -1205,8 +1205,10 @@ function login(ph0,cd0,ef){ph0=typeof ph0=="string"?ph0:"";var ph=ph0||normPh($(
       if(t=="ok"){M={fn:d.first_name,ln:d.last_name,ph:ph};svM();store.s("sbm",{id:d.member_id,sub_end:d.sub_end});store.r("sgp");pushAll().then(function(){return pull()}).then(function(){return fetchBd()}).then(function(){return fetchIntake()}).then(function(){return fetchConf()}).then(function(){store.s("lastph",ph);store.s("lastcd",cd);end();if(curM().bd)showHm();else bdScreen(false)});return}
       if(t=="expired"){end();if(!(ef&&ef.silent))lockGuest(ph,cd,d);return}end(t=="locked"?"محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.":(store.g("sgp",null)?"لم تتم الموافقة على طلبك بعد. انتظر رد القاعة ثم أعد المحاولة.":"رقم الهاتف أو كلمة السر غير صحيحة."))})})}
 /* ===== دخول المدير: بريد وكلمة مرور حقيقيان ===== */
-/* وضع المدير يبقى طوال جلسة التطبيق فقط؛ عند فتح التطبيق من جديد يبدأ بوضع المتدرب */
-try{if(sessionStorage.getItem("zadm")!="1")store.r("sba")}catch(e){store.r("sba")}
+/* وضع المدير يبقى بعد تحديث الصفحة وإعادة فتح التطبيق مدة 12 ساعة من آخر استعمال، ثم يعود لوضع المتدرب؛ ويُلغى فوراً بزر «خروج من وضع المدير» */
+function admTouch(){try{localStorage.setItem("zg_adm_exp",String(Date.now()+432e5))}catch(e){}}
+(function(){var keep=false;try{keep=sessionStorage.getItem("zadm")=="1"}catch(e){}if(!keep){try{keep=(+localStorage.getItem("zg_adm_exp")||0)>Date.now()}catch(e){}}
+  if(!keep)store.r("sba");else{try{sessionStorage.setItem("zadm","1")}catch(e){}admTouch()}})();
 var ADMIN=!!sg("sba"),LT=0,LC=0;
 function tapLogo(){if(ADMIN)return;var n=Date.now();if(n-LT>3000)LC=0;LT=n;if(++LC>=5){LC=0;$("pin").value="";$("pe").textContent="";$("pm2").className="ov";setTimeout(function(){$("aem").focus()},50)}}
 function closePin(){$("pm2").className="hid ov"}
@@ -1215,8 +1217,8 @@ function adminLogin(){var em=$("aem").value.trim(),pw=$("pin").value;if(!em||!pw
   auth("token?grant_type=password",{email:em,password:pw}).then(function(r){
     if(!r.ok||!r.data||!r.data.access_token){$("pe").textContent=r.status==0?"لا يوجد اتصال بالإنترنت.":"البريد أو كلمة المرور غير صحيحة.";return}
     setS("sba",r.data);
-    api("POST","rpc/is_admin",{},null,"sba").then(function(x){if(x.ok&&x.data===true){ADMIN=true;try{sessionStorage.setItem("zadm","1")}catch(e){}closePin();$("pin").value="";showHm()}else{store.r("sba");$("pe").textContent="هذا الحساب ليس حساب مدير."}})})}
-function adminOff(){store.r("sba");try{sessionStorage.removeItem("zadm")}catch(e){}ADMIN=false;if(!M.ph)stForm();else showHm()}
+    api("POST","rpc/is_admin",{},null,"sba").then(function(x){if(x.ok&&x.data===true){ADMIN=true;try{sessionStorage.setItem("zadm","1")}catch(e){}admTouch();closePin();$("pin").value="";showHm()}else{store.r("sba");$("pe").textContent="هذا الحساب ليس حساب مدير."}})})}
+function adminOff(){store.r("sba");try{sessionStorage.removeItem("zadm");localStorage.removeItem("zg_adm_exp")}catch(e){}ADMIN=false;if(!M.ph)stForm();else showHm()}
 /* ===== شاشات المدير: المتدربون ===== */
 function age(s){var b=new Date(s+"T00:00:00"),t=new Date(),a=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth();if(m<0||(m==0&&t.getDate()<b.getDate()))a--;return a}
 function fetchBd(){var m=curM();if(!m)return Promise.resolve();return api("GET","members?select=birth_date,created_at&id=eq."+m.id).then(function(r){if(r.ok&&r.data&&r.data[0]){m.bd=r.data[0].birth_date||null;m.cr=(r.data[0].created_at||"").slice(0,10)||td();store.s("sbm",m)}})}
@@ -1473,7 +1475,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="2.8";
+var APP_V="2.9";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
