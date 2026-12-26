@@ -1478,7 +1478,7 @@ function openPush(){if($("pse"))return;
   o.appendChild(bar);o.appendChild(w);document.body.appendChild(o);document.addEventListener("keydown",psKey);load()}
 
 /* ===== رقم النسخة (يظهر في صفحة المدير) ===== */
-var APP_V="3.0";
+var APP_V="3.1";
 function verPaint(){var e=$("ver");if(!e)return;e.textContent="نسخة التطبيق: "+APP_V;
   if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.map(function(k){var m=/zg-v([\d.]+)/.exec(k);return m?m[1]:"0"}).sort(function(a,b){return parseFloat(b)-parseFloat(a)})[0];
     if(v&&v!="0"&&v!=APP_V){e.textContent+=" · نسخة الملفات المخزّنة: "+v+" ⚠️ أغلق التطبيق وافتحه مرتين لتكتمل";e.style.color="#f5a623"}else if(v&&v!="0"){e.style.color=""}}).catch(function(){})}
@@ -1686,6 +1686,8 @@ function inactOpen(){var v=ovl("😴 المنقطعون (أسبوع بلا حض�
     L.forEach(function(m){var ld=last[m.id],g=ld?sbDays(ld):null;w.appendChild(mrow(m,ld?"آخر حضور: منذ "+dtxt(-g)+" ("+fd(ld)+")":"لم يُسجَّل له حضور (آخر 90 يوماً)","💬 اشتقنا لك",function(){waSheet(m,"miss")}))});
     w.appendChild(note("المنقطع: متدرب اشتراكه ساري ولم يُسجَّل له حضور منذ 7 أيام أو أكثر."))})}
 /* ----- الدفعات ----- */
+/* إضافة n شهر بنفس اليوم (ويُقصّ لآخر يوم إن كان الشهر أقصر): 26/12 -> 26/01، 31/01 -> 28/02 */
+function addM(iso,n){var a=iso.split("-"),y=+a[0],mo=+a[1]-1+n,t=new Date(y,mo+1,0).getDate();return ymd(new Date(y,mo,Math.min(+a[2],t)))}
 function mTxt(n){return n==0?"أقل من شهر":n==1?"شهر":n==2?"شهران":n<=10?n+" أشهر":n+" شهراً"}
 function mdStats(m,rows){var box=cd2("var(--am)"),T=el("div","","📊 إحصاء العضوية"),pm={},tot=0,first=null,last=null,np=0;
   T.style.cssText="font:800 1.05rem var(--d);margin-bottom:6px";box.appendChild(T);
@@ -2350,9 +2352,10 @@ function mdSub(m,b,ms){var s=mst(m),box=el("div"),t=el("div","","🗓 حالة �
   var dl=m.sub_end?sbDays(m.sub_end):null,g=el("div","tcd tc3");g.style.marginTop="10px";
   g.appendChild(card("بداية الاشتراك",m.sub_start?fd(m.sub_start):"—"));g.appendChild(card("نهاية الاشتراك",m.sub_end?fd(m.sub_end):"—"));g.appendChild(card("المتبقي",dl===null?"—":dl<0?"منتهي":dtxt(dl)));b.appendChild(g);
   b.appendChild(el("div","msh","✏️ تعديل الاشتراك"));
-  var s1=el("input","tin"),e1=el("input","tin");bdTxt(s1);bdTxt(e1);s1.value=m.sub_start||"";e1.value=m.sub_end||"";s1.setAttribute("aria-label","بداية الاشتراك");e1.setAttribute("aria-label","نهاية الاشتراك");
+  var s1=el("input","tin"),e1=el("input","tin");bdTxt(s1);bdTxt(e1);s1.value=m.sub_start||"";e1.value=m.sub_end||"";
+  var ed=false;e1.addEventListener("input",function(){ed=true});s1.addEventListener("input",function(){var v=s1.value;if(v&&!ed)e1.value=addM(v,1)});s1.setAttribute("aria-label","بداية الاشتراك");e1.setAttribute("aria-label","نهاية الاشتراك");
   b.appendChild(fld("بداية الاشتراك",s1));b.appendChild(fld("نهاية الاشتراك",e1));
-  var h=el("div","pm","اكتب التاريخ كما تريد (05/03/2026 أو 2026/03/05) وتُضاف الفواصل تلقائياً. يمكنك وضع أي تاريخ حتى لو كان منتهياً، واترك الخانة فارغة لحذف التاريخ.");h.style.cssText="font-size:.85rem;margin-top:8px";b.appendChild(h);
+  var h=el("div","pm","اكتب التاريخ كما تريد (05/03/2026 أو 2026/03/05) وتُضاف الفواصل تلقائياً. يمكنك وضع أي تاريخ حتى لو كان منتهياً، واترك الخانة فارغة لحذف التاريخ. وعند كتابة بداية الاشتراك تُحسب النهاية تلقائياً بعد شهر (يمكنك تعديلها بعدها).");h.style.cssText="font-size:.85rem;margin-top:8px";b.appendChild(h);
   function rd2(i,n){var r=rawV(i).trim();if(!r)return null;if(!i.value){ms.style.color="#ff6b6b";ms.textContent="اكتب "+n+" كاملاً (اليوم والشهر والسنة).";return false}return i.value}
   var r1=el("div","lgr"),r2=el("div","lgr"),r3=el("div","lgr");r1.style.marginTop="12px";r2.style.marginTop="8px";r3.style.marginTop="8px";
   btn2(r1,"حفظ الاشتراك",function(){var a=rd2(s1,"بداية الاشتراك");if(a===false)return;var e=rd2(e1,"نهاية الاشتراك");if(e===false)return;var p={sub_end:e};if("sub_start" in m||a)p.sub_start=a;ms.style.color="";ms.textContent="جارٍ الحفظ...";upd(p,ms)});
